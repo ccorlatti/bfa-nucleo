@@ -1,5 +1,8 @@
 #!/bin/bash
 
+cd $( dirname $0 )
+. ./libbfa.sh
+
 function	prereq
 {
 	err=0
@@ -15,25 +18,26 @@ function	prereq
 	test $err -eq 0 || exit 1
 }
 
-function	cleanup
-{
-	rmfiles="$rmfiles $@"
-    	trap "rm -rf ${rmfiles}" EXIT
-}
-
 function	create
 {
-    workdir=`mktemp -p . -d`
-    cleanup "${workdir}"
+    workdir=$(  bfamktemp -p . -d )
     json=$(	solc --optimize --combined-json abi,bin $filename	)
+    test $? eq 0
     prefix=$(	echo "$json"	| jq '.contracts|keys[0]'		)
+    test $? eq 0
     abi=$(	echo "$json"	| jq ".contracts.${prefix}.abi"		)
+    test $? eq 0
     bin=$(	echo "$json"	| jq ".contracts.${prefix}.bin"		)
+    test $? eq 0
+    # Remove all quote marks "
     bin="${bin//\"}"
+    # Save abi for future use
     echo $abi > ${workdir}/abi
+    # We could save the bin, but we don't actually use it later, plus
+    # it gets stored in the blockchain
     #echo $bin > ${workdir}/bin
-    cleanup g1.js
-    cat > g1.js <<EOT
+    js=$(       bfamktemp )
+    cat > $js <<EOT
 var mycontract  = eth.contract(JSON.parse($abi))
 var transaction = mycontract.new( { from: eth.accounts[0], data: "0x${bin}", gas: 1000000 } )
 var rcpt
@@ -47,21 +51,20 @@ var pubcontract = mycontract.at(address);
 console.log( pubcontract.address );
 EOT
     echo '*** Creating contract. Will take 16-30 seconds'
-    cleanup out1
-    geth --datadir network5445/node1 --exec 'loadScript("g1.js")' attach ipc:network5445/node1/geth.ipc > out1
-    if [ ` wc -l < out1 ` = 2 -a `tail -1 < out1` = "true" ]
+    outfile=$(  geth_exec_js $js )
+    if [ ` wc -l < $outfile ` = 2 -a `tail -1 < $outfile` = "true" ]
     then
-        addr=` head -1 < out1 `
-        mkdir network5445/contracts
-        mv ${workdir} network5445/contracts/${addr}
-        echo Your new contract can be found in contracts/${addr}
- 	ln -sf ${addr} network5445/contracts/${contractname}
+        addr=` head -1 < $outfile `
+        mkdir ${network}/contracts
+        mv ${workdir} ${network}/contracts/${addr}
+        echo Your new contract can be found in ${network}/contracts/${addr}
+ 	ln -sf ${addr} ${network}/contracts/${contractname}
     else
-        cat g1.js
+        cat $js
         echo
         echo ' ***'
         echo
-        cat out1
+        cat $outfile
     fi
 }
 
