@@ -6,10 +6,11 @@ function	cleanup
     	trap "rm -rf ${rmfiles}" EXIT
 }
 
+trap "echo Argh;exit 1" ERR
+cd $( dirname $0 )
 in=$1
 test -n "$in" || in="Hello World!"
-trap "echo Argh;exit 1" ERR
-account=` ls -1dl network5445/node1/keystore/* | head -1 | sed 's/.*--//' `
+account=` ls -1dl node1/keystore/* | head -1 | sed 's/.*--//' `
 test -n "$account"
 contract=$(	readlink contracts/TimestampDocument	)
 abi=$(		cat contracts/${contract}/abi		)
@@ -20,7 +21,7 @@ var thecontract = mycontract.at("$contract");
 console.log ( thecontract.storeDocument.sendTransaction( "${in}", {from: eth.accounts[0], gas: 1000000} ) )
 EOT
 cleanup out1
-geth --datadir network5445/node1 --exec 'loadScript("g1.js")' attach ipc:network5445/node1/geth.ipc > out1
+geth --datadir node1 --exec 'loadScript("g1.js")' attach ipc:node1/geth.ipc > out1
 if [ ` wc -l < out1 ` = 2 -a `tail -1 < out1` = "true" ]
 then
     conf=` head -1 < out1 `
