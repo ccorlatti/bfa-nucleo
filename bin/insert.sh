@@ -1,10 +1,7 @@
 #!/bin/bash
 
-function	cleanup
-{
-	rmfiles="$rmfiles $@"
-    	trap "rm -rf ${rmfiles}" EXIT
-}
+# $BFAHOME must point to a directory. Did you source $BFAHOME/bin/env ?
+source ${BFAHOME}/bin/libbfa.sh || exit 1
 
 trap "echo Argh;exit 1" ERR
 cd $( dirname $0 )

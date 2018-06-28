@@ -1,36 +1,15 @@
 #!/bin/bash
+# 20180618 Robert Martin-Legene <robert@nic.ar>
 
-cd $( dirname $0 )
-. ./libbfa.sh
-
-function	prereq
-{
-	err=0
-	while [ -n "$1" ]
-	do
-		if !  which $1 > /dev/null
-		then
-			echo "Need $1"
-			err=1
-		fi
-		shift
-	done
-	test $err -eq 0 || exit 1
-}
+if [ -z "${BFAHOME}" ]; then echo "\$BFAHOME not set. Did you source bfa/bin/libbfa.sh ?" >&2; exit 1; fi
+source ${BFAHOME}/bin/libbfa.sh || exit 1
 
 function	create
 {
     workdir=$(  bfamktemp -p . -d )
-    json=$(	solc --optimize --combined-json abi,bin $filename	)
-    test $? eq 0
-    prefix=$(	echo "$json"	| jq '.contracts|keys[0]'		)
-    test $? eq 0
-    abi=$(	echo "$json"	| jq ".contracts.${prefix}.abi"		)
-    test $? eq 0
-    bin=$(	echo "$json"	| jq ".contracts.${prefix}.bin"		)
-    test $? eq 0
-    # Remove all quote marks "
-    bin="${bin//\"}"
+    json=$(	solc --optimize --combined-json abi,bin $filename	); test $? eq 0
+    abi=$(	echo "$json"	| jq -rM ".contracts.${prefix}.abi"	); test $? eq 0
+    bin=$(	echo "$json"	| jq -rM ".contracts.${prefix}.bin"	); test $? eq 0
     # Save abi for future use
     echo $abi > ${workdir}/abi
     # We could save the bin, but we don't actually use it later, plus
@@ -55,28 +34,32 @@ EOT
     if [ ` wc -l < $outfile ` = 2 -a `tail -1 < $outfile` = "true" ]
     then
         addr=` head -1 < $outfile `
-        mkdir ${network}/contracts
-        mv ${workdir} ${network}/contracts/${addr}
-        echo Your new contract can be found in ${network}/contracts/${addr}
- 	ln -sf ${addr} ${network}/contracts/${contractname}
+        mkdir -p ${BFANETWORKDIR}/contracts
+        mv ${workdir} ${BFANETWORKDIR}/contracts/${addr}
+        echo Your new contract can be found in ${BFANETWORKDIR}/contracts/${addr}
+ 	ln -snf ${addr} ${BFANETWORKDIR}/contracts/${contractname}
     else
+        echo 
+        echo ' *** INPUT ***'
+        echo 
         cat $js
         echo
-        echo ' ***'
+        echo ' *** OUTPUT ***'
         echo
         cat $outfile
     fi
 }
 
-trap "echo Argh;exit 1" ERR
-test -n "$1" || ( echo "Specify a filename of a contract you wish to compile."; false )
 filename="$1"
-test -r "$filename"
+if [ -z "$filename" -o ! -r "$filename" ]
+then
+    echo "Specify a filename of a contract you wish to compile."
+    false
+fi
 contractname=${filename%%.sol}
 contractname=${contractname##*/}
 contractname=${contractname##contract.}
 contractname=${contractname%.*}
-account=` ls -1dl network5445/node1/keystore/* | head -1 | sed 's/.*--//' `
-test -n "$account"
+config max
 prereq jq solc geth
 create

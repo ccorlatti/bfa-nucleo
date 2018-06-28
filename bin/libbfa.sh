@@ -1,4 +1,4 @@
-# Probably, this should only be sourced, not executed directly.
+# This should only be sourced, not executed directly.
 # 20180626 Robert Martin-Legene <robert@nic.ar>
 
 fatal()
@@ -12,6 +12,11 @@ test "$( basename $SHELL 2>/dev/null )" = "bash"		||
     fatal "This file must be source(d) from bash."
 test "$( caller 2>/dev/null | awk '{print $1}' )" != "0"	||
     fatal "This file must be source(d), not executed."
+
+function    stderr
+{
+    echo "$@" >&2
+}
 
 function    cleanup
 {
@@ -45,82 +50,82 @@ function    geth_exec_js
     echo    $out
 }
 
-function    config_environment
+function    networkdir
 {
-    creating=0
-    if      [ -z "${networkdir}" ]
+    test -z "${BFAHOME}" -o ! -d "${BFAHOME}" ||
+        fatal "\$BFAHOME in your environment must point to a directory."
+    local   creating=0
+    # If no BFANETWORKDIR variable has been set, we will try to guess
+    # the network directory based on the directory we are in.
+    if [ -n "${BFANETWORKDIR}" ]
     then
-        local   basedir=$( basename $PWD )
-        if      [ -n "${networkdir}" -a ! -d "${networkdir}" ]
-        then
-            # Networkdir is set and we can't find it. Let's see if
-            # we happen to already be in that directory.
-            if      [ "${basedir}" -ne "${networkdir}" ]
-            then
-                fatal "Your \$networkdir environment variable conflicts with" \
-                    "the name of the directory you are currently in, and I can" \
-                    "not find the networkdir you specified (if any)."
-            fi
-        elif    $( echo "${basedir}" | grep -qE '^network[0-9]+$' )
-        then
-            networkdir="$basedir"
-        fi
-        local   n
-        for     n in $( ls -ld network* 2>/dev/null | grep -qE '^network[0-9]+$' )
-        do
-            if      [ -n "${networkdir}" ]
-            then
-                fatal "If you have more than one work listed in your" \
-                    "current directory, you must specify which one to" \
-                    "use, using the \"networkdir\" environment variable."
-            fi
-            networkdir=${n}
-        done
-        if      [ -z "${networkdir}" ]
-        then
-            echo "I can't find your networkdir."
-            REPLY=
-            while   [ "$REPLY" != "y" -a "$REPLY" != "n" ]
-            do
-                read    -n 1 -p "Would you like me to create a random one for you? [yN]: "
-                if      [ -z "$REPLY" ]
-                then
-                    REPLY=n
-                else
-                    if  [ "${REPLY,,}" = "y" ]
-                    then
-                        creating=1
-                    fi
-                fi
-            done
-            if [ $creating = 1 ]
-            then
-                local   num=0
-                while   [ $num -lt 123456 ]
-                do
-                    num=$(( $RANDOM * $RANDOM ))
-                done
-                networkdir="network${num}"
-                echo "You had no network defined, so I am creating network ${network} for you in ${networkdir}/ ."
-                mkdir "${networkdir}"
-            fi
-        fi
-    fi
-    # set defaults
-    true ${nodedir:=node1}
-    test -n "${nodedir}"
-    if [ ! -d "${nodedir}" -a $creating = 1 ]
-    then
-        mkdir ${networkdir}/${nodedir}
+        test -d "${BFANETWORKDIR}" ||
+            fatal   "\$BFANETWORKDIR (\"${BFANETWORKDIR}\") not found."
     else
-        test -d "${nodedir}"
+        local   basedir=$( basename $PWD )
+        if    $( echo "${basedir}" | grep -qE '^network[0-9]+$' )
+        then
+            BFANETWORKDIR="$basedir"
+        fi
+        if      [ -z "${BFANETWORKDIR}" ]
+        then
+            local   num=0
+            while   [ $num -lt 9876 ]
+            do
+                num=$(( $RANDOM * $RANDOM ))
+            done
+            stderr  "I can't find your BFANETWORKDIR."
+            fatal   "Consider running: mkdir ${BFAHOME}/network${num}"
+        fi
     fi
+}
+
+function    nodedir
+{
+    networkdir
+    # set defaults
+    true ${BFANODEDIR:=${BFAHOME}/node1}
+    test -n "${BFANODEDIR}"
+    test -d "${BFANODEDIR}"
+}
+
+function    account
+{
+    nodedir
     if [ -z "$account" ]
     then
-        test -d "${nodedir}/keystore"
-        account=$( ls -1dl "${nodedir}"/keystore/* | head -1 | sed 's/.*--//' )
+        test -d "${BFANODEDIR}/keystore"
+        account=$( ls -1dl "${BFANODEDIR}"/keystore/*--* | head -1 | sed 's/.*--//' )
     fi
     test -n "$account"
 }
 
-config_environment
+function    config
+{
+    case "$1" in
+        network)
+            networkdir
+            ;;
+        node)
+            nodedir
+            ;;
+        account|max)
+            account
+            ;;
+    esac
+}
+
+function	prereq
+{
+	err=0
+	while [ -n "$1" ]
+	do
+		if !  which $1 > /dev/null
+		then
+			echo "Need $1"
+			err=1
+		fi
+		shift
+	done
+	test $err -eq 0
+}

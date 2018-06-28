@@ -1,10 +1,7 @@
 #!/bin/sh
 
-funtion fatal
-{
-    echo "$@" >&2
-    exit 1
-}
+# $BFAHOME must point to a directory. Did you source $BFAHOME/bin/env ?
+source ${BFAHOME}/bin/libbfa.sh || exit 1
 
 test -n "$1" ||
     fatal "Send to whom?"
