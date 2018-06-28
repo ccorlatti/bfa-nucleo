@@ -1,6 +1,12 @@
 #!/bin/bash
 # 20180619 Robert Martin-Legene <robert@nic.ar>
 
+if [ ! -d "${BFAHOME}" ]
+then
+    echo "\$BFAHOME does not point to a directory. Did you source \$BFAHOME/bin/env ?" >&2
+    exit 1
+fi
+
 trap "echo Argh;exit 1" ERR
 rpcport=8545
 
