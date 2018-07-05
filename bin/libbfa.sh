@@ -85,9 +85,8 @@ function    networkdir
             head -1
         )
     fi
-    if [ -n "${BFANETWORKDIR}" -a ! -d "${BFANETWORKDIR}" ]
+    test -n "${BFANETWORKDIR}" -a ! -d "${BFANETWORKDIR}" &&
         fatal   "\$BFANETWORKDIR (\"${BFANETWORKDIR}\") not found."
-    fi
     if      [ -z "${BFANETWORKDIR}" -o ! -d "${BFANETWORKDIR}" ]
     then
         local   num=0
