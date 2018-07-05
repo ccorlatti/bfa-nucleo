@@ -63,6 +63,7 @@ bootnodev4=200.68.65.135
 bootnodeport=5445
 bootnodes="enode://${bootnodeid}@[$bootnodev6]:${bootnodeport},enode://${bootnodeid}@[$bootnodev4]:${bootnodeport}"
 
+bfaconfig max
 set -x
 # Start the miner.
 exec flock --nonblock --exclusive ${BFANODEDIR}/rpcport \
