@@ -54,7 +54,8 @@ function    geth_exec_js
 
 function    getnetworkid
 {
-    local   dir="${BFANETWORKDIR}" for dir in $( ls -1d "${BFAHOME}"/* | sort --version-sort )
+    local   dir="${BFANETWORKDIR}"
+    for dir in $( ls -1d "${BFAHOME}"/* | sort --version-sort )
     do
         if [ -d "${dir}" ]
         then
