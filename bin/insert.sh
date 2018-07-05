@@ -1,32 +1,43 @@
 #!/bin/bash
 
-# $BFAHOME must point to a directory. Did you source $BFAHOME/bin/env ?
+if [ -z "${BFAHOME}" ]; then echo "\$BFAHOME not set. Did you source bfa/bin/env ?" >&2; exit 1; fi
 source ${BFAHOME}/bin/libbfa.sh || exit 1
 
-trap "echo Argh;exit 1" ERR
-cd $( dirname $0 )
-in=$1
-test -n "$in" || in="Hello World!"
-account=` ls -1dl node1/keystore/* | head -1 | sed 's/.*--//' `
-test -n "$account"
-contract=$(	readlink contracts/TimestampDocument	)
-abi=$(		cat contracts/${contract}/abi		)
-cleanup g1.js
-cat > g1.js <<EOT
-var mycontract  = eth.contract(JSON.parse($abi))
-var thecontract = mycontract.at("$contract");
-console.log ( thecontract.storeDocument.sendTransaction( "${in}", {from: eth.accounts[0], gas: 1000000} ) )
-EOT
-cleanup out1
-geth --datadir node1 --exec 'loadScript("g1.js")' attach ipc:node1/geth.ipc > out1
-if [ ` wc -l < out1 ` = 2 -a `tail -1 < out1` = "true" ]
+contract=$1
+text=$2
+test    -n "${contract}" ||
+    contract="TimestampDocument"
+if  [ ! -e "${contract}" -a -r "${BFANETWORKDIR}/contracts/${contract}" ]
 then
-    conf=` head -1 < out1 `
-    echo "Sent document in transaction ${conf}."
+    contract=${BFANETWORKDIR}/contracts/${contract}
+fi
+test    -L "${contract}" &&
+    contract=$( readlink "${contract}"      )
+test    -n "${contract}"
+basecontract=$( basename "${contract}"      )
+test    -n "${basecontract}"
+abi=$(		cat ${contract}/abi         )
+test    -n "${abi}"
+test    -n "$text" || text="Hello World!"
+js=$(           bfamktemp                   )
+cat > $js <<EOT
+var mycontract  = eth.contract(JSON.parse(${abi}))
+var thecontract = mycontract.at("${basecontract}");
+console.log ( thecontract.storeDocument.sendTransaction( "${text}", {from: eth.accounts[0], gas: 1000000} ) )
+EOT
+out=$(         bfamktemp                   )
+geth --datadir node1 --exec "loadScript(\"${js}\")" attach ipc:node1/geth.ipc > ${out}
+if [ ` wc -l < ${out} ` = 2 -a ` tail -1 < ${out} ` = "true" ]
+then
+    trans=` head -1 < ${out} `
+    echo "Sent document in transaction ${trans}."
 else
-    cat g1.js
-    echo
-    echo ' ***'
-    echo
-    cat out1
+    (
+        cat ${js}
+        echo
+        echo ' ***'
+        echo
+        cat ${out}
+    ) >&2
+    exit 1
 fi

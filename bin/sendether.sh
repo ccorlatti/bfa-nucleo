@@ -1,6 +1,6 @@
-#!/bin/sh
+#!/bin/bash
 
-# $BFAHOME must point to a directory. Did you source $BFAHOME/bin/env ?
+if [ -z "${BFAHOME}" ]; then echo "\$BFAHOME not set. Did you source bfa/bin/env ?" >&2; exit 1; fi
 source ${BFAHOME}/bin/libbfa.sh || exit 1
 
 test -n "$1" ||

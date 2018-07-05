@@ -1,13 +1,15 @@
 # This should only be sourced, not executed directly.
 # 20180626 Robert Martin-Legene <robert@nic.ar>
 
-fatal()
+trap "echo Argh! ; exit 1" ERR
+
+function    fatal()
 {
     echo "$@" >&2
     exit 1
 }
 
-trap "echo Argh! ; exit 1" ERR
+trap "fatal Argh!" ERR
 test "$( basename $SHELL 2>/dev/null )" = "bash"		||
     fatal "This file must be source(d) from bash."
 test "$( caller 2>/dev/null | awk '{print $1}' )" != "0"	||
@@ -100,7 +102,7 @@ function    account
     test -n "$account"
 }
 
-function    config
+function    bfaconfig
 {
     case "$1" in
         network)

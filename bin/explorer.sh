@@ -1,10 +1,10 @@
 #!/bin/bash
 # 20180619 Robert Martin-Legene <robert@nic.ar>
 
-if [ -z "${BFAHOME}" ]; then echo "\$BFAHOME not set. Did you source bfa/bin/libbfa.sh ?" >&2; exit 1; fi
+if [ -z "${BFAHOME}" ]; then echo "\$BFAHOME not set. Did you source bfa/bin/env ?" >&2; exit 1; fi
 source ${BFAHOME}/bin/libbfa.sh || exit 1
 
-config max
+bfaconfig max
 prereq tput
 # rpcport is set per node, in a file. Default is port 8545.
 rpcport=8545
