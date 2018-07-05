@@ -1,1 +1,2 @@
-export BFAHOME=${HOME}/bfa
+BFAHOME=${HOME}/bfa
+BFANETWORKDIR/${BFAHOME}/network5445

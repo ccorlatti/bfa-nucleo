@@ -52,43 +52,84 @@ function    geth_exec_js
     echo    $out
 }
 
+function    getnetworkid
+{
+    local   dir="${BFANETWORKDIR}" for dir in $( ls -1d "${BFAHOME}"/* | sort --version-sort )
+    do
+        if [ -d "${dir}" ]
+        then
+            local   base=$( basename "${dir}" )
+            base=$( echo "${base}" | grep -E '^network[0-9]+$' )
+            if [ -n "$base" ]
+            then
+                BFANETWORKID=${network:7}
+                return
+            fi
+        fi
+    done
+}
+
 function    networkdir
 {
     test -z "${BFAHOME}" -o ! -d "${BFAHOME}" ||
         fatal "\$BFAHOME in your environment must point to a directory."
-    local   creating=0
     # If no BFANETWORKDIR variable has been set, we will try to guess
     # the network directory based on the directory we are in.
-    if [ -n "${BFANETWORKDIR}" ]
+    if [ -z "${BFANETWORKDIR}" ]
     then
-        test -d "${BFANETWORKDIR}" ||
-            fatal   "\$BFANETWORKDIR (\"${BFANETWORKDIR}\") not found."
-    else
-        local   basedir=$( basename $PWD )
-        if    $( echo "${basedir}" | grep -qE '^network[0-9]+$' )
-        then
-            BFANETWORKDIR="$basedir"
-        fi
-        if      [ -z "${BFANETWORKDIR}" ]
-        then
-            local   num=0
-            while   [ $num -lt 9876 ]
-            do
-                num=$(( $RANDOM * $RANDOM ))
-            done
-            stderr  "I can't find your BFANETWORKDIR."
-            fatal   "Consider running: mkdir ${BFAHOME}/network${num}"
-        fi
+        BFANETWORKDIR=$(
+            ls -1d "${BFAHOME}"/*       |
+            grep -qE '/network[0-9]+$'  |
+            sort --version-sort         |
+            head -1
+        )
     fi
+    if [ -n "${BFANETWORKDIR}" -a ! -d "${BFANETWORKDIR}" ]
+        fatal   "\$BFANETWORKDIR (\"${BFANETWORKDIR}\") not found."
+    fi
+    if      [ -z "${BFANETWORKDIR}" -o ! -d "${BFANETWORKDIR}" ]
+    then
+        local   num=0
+        while   [ $num -lt 9876 ]
+        do
+            num=$(( $RANDOM * $RANDOM ))
+        done
+        stderr  "I can not find your BFANETWORKDIR."
+        stderr  "Consider running: mkdir ${BFAHOME}/network${num} or set BFANETWORKDIR in ${BFAHOME}/bin/env"
+        exit 1
+    fi
+    # Get network id
+    BFANETWORKID=${BFANETWORKDIR:7}
 }
 
 function    nodedir
 {
     networkdir
     # set defaults
-    true ${BFANODEDIR:=${BFAHOME}/node1}
-    test -n "${BFANODEDIR}"
-    test -d "${BFANODEDIR}"
+    if [ -z "$BFANODEDIR" ]
+    then
+        # If there is no nodedir found, use the first node we
+        # find in the networkdir
+        BFANODEDIR=$(
+            ls -1d "${BFANETWORKDIR}"/*/keystore    |
+            sort --version-sort                     |
+            head -1
+        )
+        # Get rid of the keystore label
+        BFANODEDIR=$( dirname $BFANODEDIR )
+    fi
+    test -n "${BFANODEDIR}" ||
+        fatal "Unable to guess \$BFANODEDIR . Consider setting it explicitly in ${BFAHOME}/bin/env"
+    test -d "${BFANODEDIR}" ||
+        fatal "$BFANODEDIR is not a directory."
+    test -d "${BFANODEDIR}/geth/chaindata"  ||
+        fatal "Node is not initialised. Consider running: geth --datadir $BFANODEDIR init ${BFANETWORKDIR}/genesis.json"
+    test -r "${BFANODEDIR}/port"            ||
+        echo $(( $RANDOM / 2 + 12345 )) > ${BFANODEDIR}/tcpport
+    httpport=$(     cat ${BFANODEDIR}/tcpport )
+    test -r "${BFANODEDIR}/rpcport"         ||
+        echo $(( $RANDOM / 2 + 12345 )) > ${BFANODEDIR}/rpcport
+    rpcport=$(      cat ${BFANODEDIR}/rpcport )
 }
 
 function    account
@@ -99,7 +140,10 @@ function    account
         test -d "${BFANODEDIR}/keystore"
         account=$( ls -1dl "${BFANODEDIR}"/keystore/*--* | head -1 | sed 's/.*--//' )
     fi
-    test -n "$account"
+    if [ -n "$account" ]
+    then
+        fatal "No accounts found. Consider running: geth --datadir ${BFANETWORKDIR}/node1 --password /dev/null account new"
+    fi
 }
 
 function    bfaconfig
