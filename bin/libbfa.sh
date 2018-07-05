@@ -125,8 +125,8 @@ function    nodedir
     test -d "${BFANODEDIR}/geth/chaindata"  ||
         fatal "Node is not initialised. Consider running: geth --datadir $BFANODEDIR init ${BFANETWORKDIR}/genesis.json"
     test -r "${BFANODEDIR}/port"            ||
-        echo $(( $RANDOM / 2 + 12345 )) > ${BFANODEDIR}/tcpport
-    httpport=$(     cat ${BFANODEDIR}/tcpport )
+        echo $(( $RANDOM / 2 + 12345 )) > ${BFANODEDIR}/netport
+    httpport=$(     cat ${BFANODEDIR}/netport )
     test -r "${BFANODEDIR}/rpcport"         ||
         echo $(( $RANDOM / 2 + 12345 )) > ${BFANODEDIR}/rpcport
     rpcport=$(      cat ${BFANODEDIR}/rpcport )

@@ -80,7 +80,7 @@ exec flock --nonblock --exclusive ${dir}/rpcport \
 	--networkid $BFANETWORKID   \
 	--rpc			    \
 	--rpcport $rpcport	    \
-	--port $tcpport		    \
+	--port $netport		    \
 	--syncmode full		    \
 	--nousb			    \
 	--bootnodes "${bootnodes}"  \
