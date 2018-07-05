@@ -72,7 +72,7 @@ function    getnetworkid
 
 function    networkdir
 {
-    test -z "${BFAHOME}" -o ! -d "${BFAHOME}" ||
+    test -n "${BFAHOME}" -a -d "${BFAHOME}" ||
         fatal "\$BFAHOME in your environment must point to a directory."
     # If no BFANETWORKDIR variable has been set, we will try to guess
     # the network directory based on the directory we are in.
