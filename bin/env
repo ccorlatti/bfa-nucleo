@@ -1,2 +1,2 @@
-BFAHOME=${HOME}/bfa
-BFANETWORKDIR="${BFAHOME}/network5445"
+export BFAHOME=${HOME}/bfa
+export BFANETWORKDIR="${BFAHOME}/network5445"
