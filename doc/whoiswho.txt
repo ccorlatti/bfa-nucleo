@@ -1,0 +1,15 @@
+NIC1 bfa@bc.duna.com.ar
+Sealer 0x2fd693d1204907ae7d97b5d7d2e93ef877ef2c7d
+IPv4 200.68.65.135
+IPv6 2800:40:1:6::135
+
+CABASE1 apugawko@
+Sealer 0xf2d954738d49ff0fca43c7b3915e8499c983c5de
+IPv4 200.9.157.216
+
+NIC2 robert@cloud.duna.com.ar
+Sealer 0xbeebad827a9664d6be5be0f9393dd158826833c6
+IPv4 190.210.214.194
+
+NIC3 Mariano Absatz
+Transactor 0x95368af92200d72ae698466f44f9f4b34a7abb2f
