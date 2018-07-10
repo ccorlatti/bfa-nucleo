@@ -1,2 +1,4 @@
 export BFAHOME=${HOME}/bfa
 export BFANETWORKDIR="${BFAHOME}/network5445"
+export BFANETWORKID=5445
+PATH=${PATH}:${BFAHOME}/bin

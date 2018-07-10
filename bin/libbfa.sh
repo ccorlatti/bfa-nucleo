@@ -2,6 +2,7 @@
 # 20180626 Robert Martin-Legene <robert@nic.ar>
 
 trap "echo Argh! ; exit 1" ERR
+set -e -o errtrace
 
 function    fatal()
 {
@@ -54,16 +55,18 @@ function    geth_exec_js
 
 function    getnetworkid
 {
+    test -n "${BFANETWORKID}" &&
+	return
     local   dir="${BFANETWORKDIR}"
     for dir in $( ls -1d "${BFAHOME}"/* | sort --version-sort )
     do
         if [ -d "${dir}" ]
         then
             local   base=$( basename "${dir}" )
-            base=$( echo "${base}" | grep -E '^network[0-9]+$' )
-            if [ -n "$base" ]
+            base=$( echo "${base}" | grep -E '^network[0-9]+$' ) || true
+            if [ -n "${base:7}" ]
             then
-                BFANETWORKID=${network:7}
+                BFANETWORKID=${base:7}
                 return
             fi
         fi
@@ -98,8 +101,7 @@ function    networkdir
         stderr  "Consider running: mkdir ${BFAHOME}/network${num} or set BFANETWORKDIR in ${BFAHOME}/bin/env"
         exit 1
     fi
-    # Get network id
-    BFANETWORKID=${BFANETWORKDIR:7}
+    getnetworkid
 }
 
 function    nodedir
@@ -124,9 +126,10 @@ function    nodedir
         fatal "$BFANODEDIR is not a directory."
     test -d "${BFANODEDIR}/geth/chaindata"  ||
         fatal "Node is not initialised. Consider running: geth --datadir $BFANODEDIR init ${BFANETWORKDIR}/genesis.json"
-    test -r "${BFANODEDIR}/port"            ||
+    test -r "${BFANODEDIR}/netport"         ||
         echo $(( $RANDOM / 2 + 12345 )) > ${BFANODEDIR}/netport
-    httpport=$(     cat ${BFANODEDIR}/netport )
+    netport=$(     cat ${BFANODEDIR}/netport )
+    test $? = 0
     test -r "${BFANODEDIR}/rpcport"         ||
         echo $(( $RANDOM / 2 + 12345 )) > ${BFANODEDIR}/rpcport
     rpcport=$(      cat ${BFANODEDIR}/rpcport )
@@ -140,7 +143,7 @@ function    account
         test -d "${BFANODEDIR}/keystore"
         account=$( ls -1dl "${BFANODEDIR}"/keystore/*--* | head -1 | sed 's/.*--//' )
     fi
-    if [ -n "$account" ]
+    if [ -z "$account" ]
     then
         fatal "No accounts found. Consider running: geth --datadir ${BFANETWORKDIR}/node1 --password /dev/null account new"
     fi

@@ -64,9 +64,13 @@ bootnodeport=5445
 bootnodes="enode://${bootnodeid}@[$bootnodev6]:${bootnodeport},enode://${bootnodeid}@[$bootnodev4]:${bootnodeport}"
 
 bfaconfig max
-set -x
-# Start the miner.
-exec flock --nonblock --exclusive ${BFANODEDIR}/rpcport \
+(
+  echo
+  echo '***'
+  echo
+  set -x
+  # Start the miner.
+  exec flock --nonblock --exclusive ${BFANODEDIR}/rpcport \
     geth			    \
 	--datadir ${BFANODEDIR}	    \
 	--unlock "$account"	    \
@@ -75,8 +79,13 @@ exec flock --nonblock --exclusive ${BFANODEDIR}/rpcport \
 	--networkid $BFANETWORKID   \
 	--rpc			    \
 	--rpcport $rpcport	    \
+	--rpcapi "eth,net,web3,admin,clique,miner"	\
 	--port $netport		    \
 	--syncmode full		    \
 	--nousb			    \
 	--bootnodes "${bootnodes}"  \
+	--gcmode archive	    \
+	--cache 512		    \
 	--verbosity 3
+) 2>&1 |
+    ${BFAHOME}/bin/log.sh ${BFANODEDIR}/log

@@ -1,5 +1,7 @@
 #!/bin/bash
 
+trap "echo Argh; exit 1" ERR
+
 true ${MAXSIZE:=$((10*1024*1024))}
 
 log=$1

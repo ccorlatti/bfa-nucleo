@@ -1,0 +1,67 @@
+#!/bin/bash
+
+if [ -z "${BFAHOME}" ]; then echo "\$BFAHOME not set. Did you source bfa/bin/env ?" >&2; exit 1; fi
+source ${BFAHOME}/bin/libbfa.sh || exit 1
+
+function json_query
+{
+  cmd=$1
+  params=$2
+  if [ -n "$params" ]
+  then
+    params=",\"parameters\":[$2]"
+  fi
+  json=$(
+    curl -s -H 'Content-type: application/json' -X POST --data "{\"jsonrpc\":\"2.0\",\"method\":\"${cmd}\"${params},\"id\":1}" http://127.0.0.1:$rpcport
+  )
+}
+
+function json_err
+{
+  echo "$json" | jq -r '.result'
+}
+
+function json_arraylength
+{
+  jq -r length
+}
+
+function json_result
+{
+  echo "$json" | jq -r '.result'
+}
+
+bfaconfig node
+json_query admin_peers
+numpeers=$( json_result | json_arraylength )
+statusfile=$( bfamktemp )
+(
+  echo -n "time: "
+  date
+  echo "total-peer-count: ${numpeers}"
+) > $statusfile
+peercount=0
+for idx in $( seq 0 $(( $numpeers - 1 )) )
+do
+  eth=$( echo "$json" | jq -r .result[$idx].protocols.eth )
+  if [ "$eth" = "handshake" ]
+  then
+    continue
+  fi
+  #echo -n "$idx: "; echo "$eth" | jq -c
+  remoteid=$(
+	echo "$json" |
+	jq -r .result[$idx].id
+  )
+  remoteip=$(
+	echo "$json" |
+	jq -r .result[$idx].network.remoteAddress |
+	sed 's/:[0-9][0-9]*$//'i
+  )
+  mkdir -p "${BFANETWORKDIR}/lastseen/${remoteid}"
+  touch    "${BFANETWORKDIR}/lastseen/${remoteid}/${remoteip}"
+  echo "peer: ${remoteid}" >> $statusfile
+  peercount=$(( $peercount + 1 ))
+done
+echo "valid-peer-count: ${peercount}" >> $statusfile
+mv -f $statusfile ${BFANETWORKDIR}/status
