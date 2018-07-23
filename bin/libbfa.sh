@@ -158,7 +158,7 @@ function    account
     fi
     if [ -z "$account" ]
     then
-        fatal "No accounts found. Creating a new one (they are free)"
+        echo "No accounts found. Creating a new one (they are free)."
         geth --datadir ${BFANODEDIR} --password /dev/null account new
         if [ -n "$loop_protection" ]
         then
