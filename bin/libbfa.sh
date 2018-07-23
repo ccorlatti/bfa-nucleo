@@ -32,25 +32,16 @@ function    cleanup
     rm  -rf $cleanup_files
 }
 
-# calls mktemp and then cleanup - makes other scripts more compact
-function    bfamktemp
-{
-    local   file=$( mktemp "$@" )
-    cleanup $file
-    echo    $file
-}
-
 function    geth_attach
 {
-    geth    "$@" attach ipc:node1/geth.ipc
+    bfaconfig node
+    geth    --cache 256 "$@" attach ipc:${BFANODEDIR}/geth.ipc
 }
 
 function    geth_exec_js
 {
     test    -r "$1"
-    local   out=$( bfamktemp )
-    geth_attach --exec "loadScript(\"$1\")" > $out
-    echo    $out
+    geth_attach --exec "loadScript(\"$1\")"
 }
 
 function    getnetworkid
@@ -126,6 +117,12 @@ function    nodedir
         fatal "$BFANODEDIR is not a directory."
     test -d "${BFANODEDIR}/geth/chaindata"  ||
         fatal "Node is not initialised. Consider running: geth --datadir $BFANODEDIR init ${BFANETWORKDIR}/genesis.json"
+    # Support migrating from "former" setups
+    if [ -r "${BFANODEDIR}/port" -a ! -r "${BFANODEDIR}/netport" ]
+    then
+        mv "${BFANODEDIR}/port" "${BFANODEDIR}/netport"
+    fi
+    #
     test -r "${BFANODEDIR}/netport"         ||
         echo $(( $RANDOM / 2 + 12345 )) > ${BFANODEDIR}/netport
     netport=$(     cat ${BFANODEDIR}/netport )
@@ -133,6 +130,10 @@ function    nodedir
     test -r "${BFANODEDIR}/rpcport"         ||
         echo $(( $RANDOM / 2 + 12345 )) > ${BFANODEDIR}/rpcport
     rpcport=$(      cat ${BFANODEDIR}/rpcport )
+    # something uniqueish
+    local iphash=$( ip addr show scope global | awk '/^ *inet /{print $2}' | sed 's,/.*,,' | sha256sum )
+    BFAEXTRADATA="${USER}@${HOSTNAME} ${iphash}"
+    BFAEXTRADATA="${BFAEXTRADATA:0:32}"
 }
 
 function    account

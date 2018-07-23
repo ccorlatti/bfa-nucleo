@@ -84,6 +84,12 @@ bfaconfig max
 	--syncmode full		    \
 	--nousb			    \
 	--bootnodes "${bootnodes}"  \
+        --txpool.nolocals           \
+        --txpool.accountslots 128   \
+        --txpool.globalslots 32768  \
+        --txpool.accountqueue 512   \
+        --txpool.globalqueue 8192   \
+        --extradata "${BFAEXTRADATA}"	\
 	--gcmode archive	    \
 	--cache 512		    \
 	--verbosity 3

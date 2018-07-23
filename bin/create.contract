@@ -6,31 +6,36 @@ source ${BFAHOME}/bin/libbfa.sh || exit 1
 
 function	create
 {
-    workdir=$(  bfamktemp -p . -d )
-    json=$(	solc --optimize --combined-json abi,bin $filename	); test $? eq 0
-    abi=$(	echo "$json"	| jq -rM ".contracts.${prefix}.abi"	); test $? eq 0
-    bin=$(	echo "$json"	| jq -rM ".contracts.${prefix}.bin"	); test $? eq 0
+    workdir=$(  mktemp -p . -d )
+    cleanup     "$workdir"
+    json=$(	solc --optimize --combined-json abi,bin $filename	); test $? = 0
+    prefix=$(   echo "$json"    | jq -M  '.contracts | keys | .[0]'     );
+    abi=$(	echo "$json"	| jq -rM ".contracts.${prefix}.abi"	); test $? = 0
+    bin=$(	echo "$json"	| jq -rM ".contracts.${prefix}.bin"	); test $? = 0
     # Save abi for future use
     echo $abi > ${workdir}/abi
     # We could save the bin, but we don't actually use it later, plus
     # it gets stored in the blockchain
     #echo $bin > ${workdir}/bin
-    js=$(       bfamktemp )
+    js=$(       mktemp )
+    cleanup     "$js"
     cat > $js <<EOT
-var mycontract  = eth.contract(JSON.parse($abi))
+var mycontract  = eth.contract($abi)
 var transaction = mycontract.new( { from: eth.accounts[0], data: "0x${bin}", gas: 1000000 } )
 var rcpt
 while ( !rcpt )
 {
-  admin.sleepBlocks( 1 );
-  rcpt = eth.getTransactionReceipt( transaction.transactionHash );
+  admin.sleepBlocks( 1 )
+  rcpt = eth.getTransactionReceipt( transaction.transactionHash )
 }
-var address = rcpt.contractAddress;
-var pubcontract = mycontract.at(address);
-console.log( pubcontract.address );
+var address = rcpt.contractAddress
+var pubcontract = mycontract.at(address)
+console.log( pubcontract.address )
 EOT
     echo '*** Creating contract. This will take at least 16 seconds.'
-    outfile=$(  geth_exec_js $js )
+    outfile=$(  bfamktemp )
+    cleanup "$outfile"
+    geth_exec_js $js > $outfile
     if [ ` wc -l < $outfile ` = 2 -a `tail -1 < $outfile` = "true" ]
     then
         addr=` head -1 < $outfile `
