@@ -1,23 +1,25 @@
 # Blockchain Federal Argentina
 ## TEST NETWORK
 
-1. Install Ubuntu
-2. `sudo apt install software-properties-common`
-3. `sudo add-apt-repository -y ppa:ethereum/ethereum`
-4. `sudo apt update`
-5. `sudo apt install ethereum solc jq ncurses-bin`
-6. `mkdir ~/bfa`
-7. `PATH=${PATH}:${HOME}/bfa/bin`
-8. run `start.sh`
-9. create your contract (there is already one deployed, so **do not** confuse the two)
-10. `insert.sh "I'm doing great today."`
-11. wait for next block to be sealed/mined: `sleep 15`
-12. `verify.sh "Hi there"`
-13. `verify.sh "I'm doing great today."`
-14. Try the basic `explorer.sh`
-15. consider this crontab: @reboot bfa/network5445/start.sh
+1. Install geth
+1.1. For Debian read doc/compiling-geth-on-debian.txt
+1.2. For Ubuntu read doc/installing-geth-on-ubuntu.txt
+2. `sudo apt install jq ncurses-bin`
+3. `mkdir ~/bfa`
+4. `PATH=${PATH}:${HOME}/bfa/bin`
+5. geth --password /dev/null --datadir $BFANETWORKDIR/node1 account new
+6. geth --datadir $BFANETWORKDIR/node1 init $BFAHOME/src/genesis.json
+7. run `start.sh`
+8. create your contract (there is already one deployed, so do not confuse the two)
+9. `insert.sh "I'm doing great today."`
+10. wait a bit - if you are lucky 15 seconds only
+11. `verify.sh "Hi there"`
+12. `verify.sh "I'm doing great today."`
+13. Try the basic `explorer.sh`
+14. consider this crontab: @reboot bfa/network5445/start.sh
+15. Have a look at walker.pl
 
-## network5445/start.sh
+## start.sh
 requires: **geth**
 
 Starts a node on the 5445 BFA test net. Creates a genesis.json if you don't have one already.
@@ -50,3 +52,6 @@ Simple script to look at blocks
 ## src/contract.TimestampDocument.sol
 
 The initial Timestamp service. Could be made better.
+
+## walker.pl
+requires: **geth**, **perl**
