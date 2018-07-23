@@ -45,4 +45,9 @@ bfaconfig max
 	--cache 512		    \
 	--verbosity 3
 ) 2>&1 |
-    ${BFAHOME}/bin/log.sh ${BFANODEDIR}/log
+    ${BFAHOME}/bin/log.sh ${BFANODEDIR}/log &
+if [ -t 1 ]
+then
+    echo Logging everything to ${BFANODEDIR}/log
+    echo Consider running: tail -F ${BFANODEDIR}/log
+fi

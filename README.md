@@ -17,7 +17,7 @@
 12. `verify.sh "I'm doing great today."`
 13. Try the basic `explorer.sh`
 14. consider this crontab: @reboot bfa/network5445/start.sh
-15. Have a look at walker.pl
+15. Try out walker.pl
 
 ## start.sh
 requires: **geth**
@@ -54,4 +54,4 @@ Simple script to look at blocks
 The initial Timestamp service. Could be made better.
 
 ## walker.pl
-requires: **geth**, **perl**
+requires: **geth**, **perl**, __(libjson-perl)__

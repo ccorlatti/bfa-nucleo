@@ -3,9 +3,9 @@
 ## Prerequisites
 
 1. `mkdir ~/new ~/bin`
-2. ` cd ~/new`
-3. ` sudo apt install build-essential git`
-4. ` git clone https://github.com/ethereum/go-ethereum`
+2. `cd ~/new`
+3. `sudo apt install build-essential git libjson-perl`
+4. `git clone https://github.com/ethereum/go-ethereum`
 
 ## Compiling Go itself (takes less than 5 minutes)
 
