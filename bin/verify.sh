@@ -15,12 +15,13 @@ else
     contract="$1"
     text="$2"
 fi
-if  [ ! -e "${contract}" -a -r "${BFANETWORKDIR}/contracts/${contract}" ]
+prefix="${BFANETWORKDIR}/contracts"
+if  [ ! -e "${contract}" -a -r "${prefix}/${contract}" ]
 then
-    contract=${BFANETWORKDIR}/contracts/${contract}
+    contract=${prefix}/${contract}
 fi
 test    -L "${contract}" &&
-    contract=$( readlink "${contract}"      )
+    contract=$( realpath "${contract}"      )
 test    -n "${contract}"
 basecontract=$( basename "${contract}"      )
 test    -n "${basecontract}"

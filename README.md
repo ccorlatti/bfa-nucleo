@@ -7,17 +7,15 @@
 2. `sudo apt install jq ncurses-bin`
 3. `mkdir ~/bfa`
 4. `PATH=${PATH}:${HOME}/bfa/bin`
-5. geth --password /dev/null --datadir $BFANETWORKDIR/node1 account new
-6. geth --datadir $BFANETWORKDIR/node1 init $BFAHOME/src/genesis.json
-7. run `start.sh`
-8. create your contract (there is already one deployed, so do not confuse the two)
-9. `insert.sh "I'm doing great today."`
-10. wait a bit - if you are lucky 15 seconds only
-11. `verify.sh "Hi there"`
-12. `verify.sh "I'm doing great today."`
-13. Try the basic `explorer.sh`
-14. consider this crontab: @reboot bfa/network5445/start.sh
-15. Try out walker.pl
+5. run `start.sh`
+6. create your contract (there is already one deployed, so do not confuse the two)
+7. `insert.sh "I'm doing great today."`
+8. wait a bit - if you are lucky only 15 seconds
+9. `verify.sh TimestampDocument "Hi there"`
+10. `verify.sh TimestampDocument "I'm doing great today."`
+11. Try the basic `explorer.sh`
+12. consider this crontab: @reboot bfa/network5445/start.sh
+13. Try out walker.pl
 
 ## start.sh
 requires: **geth**
@@ -32,7 +30,7 @@ Compiles and deploys a contract to the blockchain. A local "node1" must already 
 
 Argument 1 is the contract to compile.
 
-Example: `./create.contract src/contract.TimestampDocument.sol`
+Example: `create.contract src/contract.TimestampDocument.sol`
 
 ## insert.sh
 requires: **geth**
@@ -51,7 +49,11 @@ Simple script to look at blocks
 
 ## src/contract.TimestampDocument.sol
 
-The initial Timestamp service. Could be made better.
+The initial Timestamp service.
+
+## src/contract.TimeStampAuthority.sol
+
+Simpler TSA.
 
 ## walker.pl
 requires: **geth**, **perl**, __(libjson-perl)__
