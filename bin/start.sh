@@ -3,11 +3,6 @@
 if [ -z "${BFAHOME}" ]; then echo "\$BFAHOME not set. Did you source bfa/bin/env ?" >&2; exit 1; fi
 source ${BFAHOME}/bin/libbfa.sh || exit 1
 
-function	repeat
-{
-	printf -- "$2%0.s" $( seq 1 $1 )
-}
-
 bootnodeid=6c81b38551fec2f1142b58ed65137cc1b7dfdc7b35bc556ef26604c41e30fcdeb12212b3c19913584f71dc7bf87d76cd67fa523e96996c0f148390fb76fdc5f7
 bootnodev6=2800:40:1:6::135
 bootnodev4=200.68.65.135

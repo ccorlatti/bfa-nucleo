@@ -200,6 +200,11 @@ function	prereq
 	test $err -eq 0
 }
 
+function	repeat
+{
+	printf -- "$2%0.s" $( seq 1 $1 )
+}
+
 function gen_genesis
 {
     local genesis="${BFAHOME}/src/genesis.json"
