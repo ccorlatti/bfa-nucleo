@@ -62,6 +62,11 @@ do
 	echo "$remoteaddress" |
 	sed 's/:[0-9][0-9]*$//'
   )
+  # IPv6 has the address surrounded by [ and ] - we strip that away
+  if [ "${remoteip:0:1}" = "[" -a "${remoteip:$((${#remoteip}-1))}" = "]" ]
+  then
+    remoteip="${remoteip:1:$((${#remoteip}-2))}"
+  fi
   remoteport=$(
 	echo "$remoteaddress" |
 	sed 's/^.*://'
