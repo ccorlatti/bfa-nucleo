@@ -35,7 +35,7 @@ function    cleanup
 function    geth_attach
 {
     bfaconfig node
-    geth    --cache 256 "$@" attach ipc:${BFANODEDIR}/geth.ipc
+    geth    --cache 0 "$@" attach ipc:${BFANODEDIR}/geth.ipc
 }
 
 function    geth_exec_js
