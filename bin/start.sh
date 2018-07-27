@@ -60,6 +60,7 @@ function getsyncmode
         echo
         echo '***'
         echo
+        # (re)configure parameters (you never know if they changed)
 	flexargs="$( accountlist) $( getminer ) $( getsyncmode )"
         set -x
         geth			            \
