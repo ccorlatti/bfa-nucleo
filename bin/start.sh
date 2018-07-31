@@ -35,7 +35,7 @@ function getminer
 {
     if [ -e "${BFANODEDIR}/miner" ]
     then
-	echo -- "--miner"
+	echo "--mine"
     fi
 }
 
@@ -79,6 +79,7 @@ function getsyncmode
             --txpool.accountqueue 512       \
             --txpool.globalqueue 8192       \
             --extradata "${BFAEXTRADATA}"   \
+            --gcmode archive                \
 	    --cache 512		            \
 	    --verbosity 3			&
         set +x
