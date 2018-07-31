@@ -2,8 +2,8 @@
 ## TEST NETWORK
 
 1. Install geth
-  1. For Debian read doc/compiling-geth-on-debian.txt
-  2. For Ubuntu read doc/installing-geth-on-ubuntu.txt
+   - For Debian read doc/compiling-geth-on-debian.txt
+   - For Ubuntu read doc/installing-geth-on-ubuntu.txt
 2. `sudo apt install jq ncurses-bin`
 3. `git clone https://github.com/rlegene/bfa.git`
 4. `source ${HOME}/bfa/bin`
