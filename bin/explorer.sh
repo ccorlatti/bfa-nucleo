@@ -5,82 +5,94 @@ if [ -z "${BFAHOME}" ]; then echo "\$BFAHOME not set. Did you source bfa/bin/env
 source ${BFAHOME}/bin/libbfa.sh || exit 1
 
 bfaconfig max
-prereq tput
-# rpcport is set per node, in a file. Default is port 8545.
-rpcport=8545
+prereq tput curl
 cd "${BFANETWORKDIR}"
-test -r "$BFANODEDIR/rpcport" &&
-  rpcport=$(    cat "$BFANODEDIR/rpcport"   )
-test -n "$rpcport"
 width=$(	tput cols           )
 height=$(	tput lines          )
 
 function	showblock
 {
-        test "$1" = "latest" &&
-            set $maxblock
-	hexblock=$( printf '%x' $1 )
-	printf '\e[H\e[JBlock %d (0x%x)\n' $block $block
-	curl -H 'Content-type: application/json' -X POST --data '{"jsonrpc":"2.0","method":"eth_getBlockByNumber","params":["0x'${hexblock}'", true],"id":1}' http://127.0.0.1:$rpcport 2>/dev/null |
-		jq -C . |
-		fold --width=$width |
-		head -$(( $height - 2 ))
-	printf '\e[m'
-        maxblock=$( latest )
+        local hexblock
+        if [ "$1" = "latest" ]
+        then
+            hexblock="latest"
+        else
+	    hexblock=$( printf '0x%x' $(( $1 )) )
+        fi
+        local json=$( geth_rpc eth_getBlockByNumber \"${hexblock}\" true )
+        if [ "${_onscreen}" != "$( echo $json | jq .hash )" ]
+        then
+            hexblock=$( echo $json | jq -r .number )
+	    printf '\e[H\e[JBlock %d (0x%x)\n' $(( $hexblock )) $(( $hexblock ))
+            echo $json |
+	        jq -C . |
+	        fold --width=$width |
+	        head -$(( $height - 2 ))
+            _onscreen=$( echo $json | jq .hash )
+	    printf '\e[mj=up k=down l=latest q=quit '
+        fi
 }
 
 function    latest
 {
-    curl    \
-        -H 'Content-type: application/json'                         \
-        -X POST                                                     \
-        --data '{"jsonrpc":"2.0","method":"eth_getNumber","id":1}'  \
-        http://127.0.0.1:$rpcport                                   \
-        2>/dev/null |
-    jq -rM .result
+    local json=$( geth_rpc eth_blockNumber )
+    local num=$( echo "$json" | jq -r . )
+    # This arithmetic expansion in bash converts a hex number prefixed with 0x to a decimal number
+    echo $(( $num ))
+}
+
+function tm
+{
+    if [ "$block" = "latest" ]
+    then
+        timeout="-t 1"
+    else
+        timeout=
+    fi
 }
 
 
 block=$1
 maxblock=$( latest )
-if [ -z "$block" ]
-then
+test -z "$block" &&
     block=latest
-fi
-test -n "$block"
-
 showblock $block
-timeout=
-while read -r -s -n 1 ${timeout} -p "j=up k=down q=quit "
+lastblock=
+tm
+while :
 do
-        case "${REPLY,,}" in
-	    q)
-		echo
-		exit 0
-                ;;
-            k)
-                if [ "$block" = "latest" -a $maxblock -gt 0 ]
+    read -r -s -n 1 ${timeout} || true
+    maxblock=$( latest )
+    case "${REPLY^^}" in
+	Q)
+	    echo
+	    exit 0
+            ;;
+        K)
+            if [ "$block" = "latest" -a $maxblock -gt 0 ]
+            then
+                block=$(( $maxblock - 1 ))
+            else
+                if [ $block -gt 0 ]
                 then
-                    block=$(( $maxblock - 1 ))
-                else
-                    if [ $block -gt 0 ]
-                    then
-		        block=$(( $block - 1 ))
-                    fi
+		    block=$(( $block - 1 ))
                 fi
-                ;;
-            j)
-                if [ "$block" != "latest" ]
-                then
-		    block=$(( $block + 1 ))
-                fi
-	        ;;
-            *)
-                continue
-                ;;
-        esac
-	showblock $block
-        timeout=
-        test "$block" = "latest" &&
-            timeout="-t 1"
+            fi
+            ;;
+        J)
+            if [ "$block" != "latest" ]
+            then
+		block=$(( $block + 1 ))
+            fi
+	    ;;
+        L)
+            block="latest"
+            ;;
+#        *)
+#            continue
+#            ;;
+    esac
+    lastblock=$block
+    showblock $block
+    tm
 done

@@ -44,6 +44,47 @@ function    geth_exec_js
     geth_attach --exec "loadScript(\"$1\")"
 }
 
+function    geth_exec
+{
+    test    -n "$1"
+    geth_attach --exec "$1"
+}
+
+function    geth_rpc
+{
+    bfaconfig nodedir
+    local   cmd=$1
+    test    -n "$cmd"
+    local   params=
+    shift
+    if [ $# -gt 0 ]
+    then
+        params=',"params":['
+        while [ $# -gt 0 ]
+        do
+            params="${params}${1},"
+            shift
+        done
+        # Eat the last command and add a ]
+        params=${params/%,/]}
+    fi
+    local   json=$(
+        curl    \
+            -H 'Content-type: application/json'                                     \
+            -X POST                                                                 \
+            --data "{\"jsonrpc\":\"2.0\",\"method\":\"${cmd}\"${params},\"id\":1}"  \
+            http://127.0.0.1:$rpcport                                               \
+            2>/dev/null
+        )
+    test -n "$json"
+    if [ "$( echo "$json" | jq .error )" != "null" ]
+    then
+        echo "$json" | jq -r .error.message >&2
+        false
+    fi
+    echo "$json" | jq .result
+}
+
 function    getnetworkid
 {
     test -n "${BFANETWORKID}" &&
