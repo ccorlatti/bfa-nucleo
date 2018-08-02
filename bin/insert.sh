@@ -37,7 +37,7 @@ console.log ( thecontract.put.sendTransaction( "${sum}", {from: eth.accounts[0],
 EOT
 out=$(         mktemp                       )
 cleanup "$out"
-geth_exec_js "${js}" > ${out}
+geth_exec_file "${js}" > ${out}
 if [ ` wc -l < ${out} ` = 2 -a ` tail -1 < ${out} ` = "true" ]
 then
     trans=` head -1 < ${out} `

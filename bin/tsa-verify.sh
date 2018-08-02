@@ -25,7 +25,7 @@ console.log( thecontract.get.call( [${hashes}], {from: eth.accounts[0], gas: 100
 EOT
 out=$(         mktemp                       )
 cleanup "$out"
-geth_exec_js "${js}" > ${out}
+geth_exec_file "${js}" > ${out}
 if [ ` wc -l < ${out} ` = 2 -a ` tail -1 < ${out} ` = "true" ]
 then
     block=` head -1 < $out `

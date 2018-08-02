@@ -35,7 +35,7 @@ EOT
     echo '*** Creating contract. This will take at least 16 seconds.'
     outfile=$( mktemp )
     cleanup "$outfile"
-    geth_exec_js $js > $outfile
+    geth_exec_file $js > $outfile
     if [ ` wc -l < $outfile ` = 2 -a `tail -1 < $outfile` = "true" ]
     then
         addr=` head -1 < $outfile `

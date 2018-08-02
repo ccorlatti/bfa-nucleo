@@ -43,7 +43,7 @@ function    geth_attach
     $cat | geth --cache 0 "$@" attach ipc:${BFANODEDIR}/geth.ipc
 }
 
-function    geth_exec_js
+function    geth_exec_file
 {
     test    -r "$1"
     if echo $- | grep -q x && [ -t 1 ]
