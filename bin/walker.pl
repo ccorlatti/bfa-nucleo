@@ -333,7 +333,7 @@ my $nonce_xlate = {
     '0xffffffffffffffff' => 'SEALER_ADD',
 };
 
-while ( $ARGV[0] =~ m/^-/ )
+while ( defined $ARGV[0] and $ARGV[0] =~ m/^-/ )
 {
     my $arg     =   shift;
     $verbose    =   1   if $arg eq '-v';
