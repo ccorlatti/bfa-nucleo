@@ -188,14 +188,17 @@ function    nodedir
     test -r "${BFANODEDIR}/rpcport"         ||
         echo $(( $RANDOM / 2 + 12345 )) > ${BFANODEDIR}/rpcport
     rpcport=$(      cat ${BFANODEDIR}/rpcport )
+}
+
+function    extradata
+{
+    account
     # something uniqueish
     ## find default interface
     local def_if=$( ( ip -4 route show ; ip -6 route show ) | expand | sed -ne '/^default /{s/  */ /g;s/^.* dev //;s/ .*//;p;q}' )
     local mymac=$( ip link show ${def_if} | sed -ne '/link\|ether/{s/^.*link.ether //;s/ .*//;s/://g;p;q}' )
-
-    BFAEXTRADATA="${USER}@${HOSTNAME}"
-    BFAEXTRADATA="${BFAEXTRADATA}                   "
-    BFAEXTRADATA="${BFAEXTRADATA:0:19} ${mymac}"
+    #
+    echo -n "${account:0:19} ${mymac:0:12}"
 }
 
 function    account

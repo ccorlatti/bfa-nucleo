@@ -61,7 +61,7 @@ function getsyncmode
         echo '***'
         echo
         # (re)configure parameters (you never know if they changed)
-	flexargs="$( accountlist) $( getminer ) $( getsyncmode )"
+	flexargs="$( accountlist) $( getminer ) $( getsyncmode ) --extradata $( extradata )"   \
         set -x
         geth			            \
 	    --datadir ${BFANODEDIR}	    \
@@ -78,7 +78,6 @@ function getsyncmode
             --txpool.globalslots 32768      \
             --txpool.accountqueue 512       \
             --txpool.globalqueue 8192       \
-            --extradata "${BFAEXTRADATA}"   \
             --gcmode archive                \
 	    --cache 512		            \
 	    --verbosity 3			&
