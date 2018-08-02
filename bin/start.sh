@@ -41,9 +41,9 @@ function getminer
 
 function getsyncmode
 {
-    local syncmode=$( cat "${BFANODEDIR}/syncmode" 2>/dev/null )
+    local syncmode=$( cat "${BFANODEDIR}/syncmode" 2>/dev/null || true )
     syncmode=${syncmode:-fast}
-    echo -- "--syncmode ${syncmode}"
+    echo "--syncmode ${syncmode}"
 }
 
 
@@ -61,11 +61,10 @@ function getsyncmode
         echo '***'
         echo
         # (re)configure parameters (you never know if they changed)
-	flexargs="$( accountlist) $( getminer ) $( getsyncmode ) --extradata $( extradata )"   \
+	flexargs="$( accountlist) $( getminer ) $( getsyncmode ) --extradata $( extradata )"
         set -x
         geth			            \
 	    --datadir ${BFANODEDIR}	    \
-	    ${flexargs}			    \
 	    --networkid $BFANETWORKID       \
 	    --bootnodes "${bootnodes}"      \
 	    --rpc			    \
@@ -80,7 +79,8 @@ function getsyncmode
             --txpool.globalqueue 8192       \
             --gcmode archive                \
 	    --cache 512		            \
-	    --verbosity 3			&
+	    --verbosity 3		    \
+	    ${flexargs}			    &
         set +x
         echo $! > ${BFANODEDIR}/geth.pid
         wait

@@ -46,9 +46,9 @@ function    geth_attach
 function    geth_exec_js
 {
     test    -r "$1"
-    if echo $- | grep -q x
+    if echo $- | grep -q x && [ -t 1 ]
     then
-        sed "s//input: /" "$1"
+        sed "s/^/input: /" "$1"
     fi
     geth_attach --exec "loadScript(\"$1\")" </dev/null
 }
@@ -198,7 +198,7 @@ function    extradata
     local def_if=$( ( ip -4 route show ; ip -6 route show ) | expand | sed -ne '/^default /{s/  */ /g;s/^.* dev //;s/ .*//;p;q}' )
     local mymac=$( ip link show ${def_if} | sed -ne '/link\|ether/{s/^.*link.ether //;s/ .*//;s/://g;p;q}' )
     #
-    echo -n "${account:0:19} ${mymac:0:12}"
+    echo -n "${account:0:19}.${mymac:0:12}"
 }
 
 function    account
