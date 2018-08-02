@@ -16,5 +16,5 @@ fi
 victim="$1"
 (
     echo "clique.propose(\"0x${victim#0x}\", ${operation});"
-    contractCall Sealers admin_promote \"0x${victim#0x}\" ${operation}
+    contractSendTx Sealers admin_promote \"0x${victim#0x}\" ${operation}
 ) | geth_attach

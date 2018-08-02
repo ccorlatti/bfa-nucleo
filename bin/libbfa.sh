@@ -318,7 +318,7 @@ function contract
     echo    "eth.contract(${abi}).at(\"${address}\")"
 }
 
-function contractCall
+function contractSendTx
 {
     local   name=$1
     local   func=$2
