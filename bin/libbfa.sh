@@ -11,7 +11,7 @@ function    fatal()
 }
 
 trap "fatal Argh!" ERR
-test "$( basename $SHELL 2>/dev/null )" = "bash"		||
+test -n "$BASH_VERSION"		                                ||
     fatal "This file must be source(d) from bash."
 test "$( caller 2>/dev/null | awk '{print $1}' )" != "0"	||
     fatal "This file must be source(d), not executed."
