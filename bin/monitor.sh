@@ -35,12 +35,11 @@ bfaconfig node
 json_query admin_peers
 numpeers=$( json_result | json_arraylength )
 statusfile=$( mktemp )
-cleanup "$statusfile"
-(
-  echo -n "time: "
-  date
-  echo "total-peer-count: ${numpeers}"
-) > $statusfile
+cleanup     "${statusfile}"
+chmod 644   "${statusfile}"
+echo -n "time: "                        >   ${statusfile}
+date                                    >>  ${statusfile}
+echo "total-peer-count: ${numpeers}"    >>  ${statusfile}
 peercount=0
 for idx in $( seq 0 $(( $numpeers - 1 )) )
 do
@@ -71,6 +70,7 @@ do
 	echo "$remoteaddress" |
 	sed 's/^.*://'
   )
+  echo "peer: enode://${remoteid}@[${remoteip}]:${remoteport}" >> $statusfile
   mkdir -p "${BFANETWORKDIR}/lastseen/${remoteid}"
   if [ -r "${BFANETWORKDIR}/lastseen/${remoteid}/${remoteip}" ]
   then
@@ -84,7 +84,6 @@ do
   else
   	touch    "${BFANETWORKDIR}/lastseen/${remoteid}/${remoteip}"
   fi
-  echo "peer: ${remoteid}" >> $statusfile
   peercount=$(( $peercount + 1 ))
 done
 echo "valid-peer-count: ${peercount}" >> $statusfile
