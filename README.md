@@ -9,7 +9,7 @@
 4. `source ${HOME}/bfa/bin`
    - You can include this line in your .bash_profile if you want.
    - It is perfectly safe to source it multiple times.
-5. Install this crontab: `@reboot bfa/network5445/start.sh`
+5. Install this crontab: `@reboot bfa/bin/cron.sh`
    - If you are running a sealer you MUST do this.
 6. run `start.sh`. This will start synchronizing and probably takes at least an hour.
 7. Change your node's settings with `syncmode.sh`
