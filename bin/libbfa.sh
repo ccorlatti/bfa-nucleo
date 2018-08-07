@@ -62,7 +62,7 @@ function    geth_exec
 
 function    geth_rpc
 {
-    bfaconfig nodedir
+    bfaconfig node
     local   cmd=$1
     test    -n "$cmd"
     local   params=
@@ -239,6 +239,9 @@ function    bfaconfig
             ;;
         account|max)
             account
+            ;;
+        *)
+            fatal "Unknown bfaconfig request"
             ;;
     esac
 }
