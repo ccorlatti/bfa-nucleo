@@ -69,7 +69,7 @@ function getsyncmode
 	    --bootnodes "${bootnodes}"      \
 	    --rpc			    \
 	    --rpcport $rpcport	            \
-	    --rpcapi "eth,net,web3,admin,clique,miner"	\
+	    --rpcapi "eth,net,web3,admin,clique,miner,personal"	\
 	    --port $netport		    \
 	    --nousb			    \
             --txpool.nolocals               \
