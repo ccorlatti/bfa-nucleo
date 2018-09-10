@@ -1,6 +1,8 @@
 # Blockchain Federal Argentina
 ## TEST NETWORK
 
+## Official URL: https://gitlab.bfa.ar/blockchain/nucleo
+
 1. Install geth
    - For Debian read doc/compiling-geth-on-debian.txt
    - For Ubuntu read doc/installing-geth-on-ubuntu.txt
