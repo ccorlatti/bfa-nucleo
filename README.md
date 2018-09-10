@@ -50,9 +50,9 @@ requires: **geth**, **solc**, **jq**
 
 Compiles and deploys a contract to the blockchain. A local "node1" must already be running and synchronized.
 
-Argument 1 is the contract to compile.
+Argument 1 is the filename of the contract to compile.
 
-Example: `create.contract src/contract.TimestampAuthority.sol`
+Example: `create.contract src/TimestampAuthority.sol`
 
 ## tsa-insert.sh
 requires: **geth**
@@ -69,7 +69,7 @@ requires: **curl**, **jq**, **tput** _(ncurses-bin)_, _(curl)_
 
 Simple script to look at blocks
 
-## src/contract.TimeStampAuthority.sol
+## src/TimeStampAuthority.sol
 
 The initial Timestamp service.
 
