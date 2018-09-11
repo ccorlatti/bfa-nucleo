@@ -5,7 +5,7 @@ if [ -z "${BFAHOME}" ]; then echo "\$BFAHOME not set. Did you source bfa/bin/env
 source ${BFAHOME}/bin/libbfa.sh || exit 1
 
 bfaconfig node
-res=$( geth_exec_file "${BFAHOME}/src/js.maymine" )
+res=$( geth_exec_file "${BFAHOME}/src/maymine.js" )
 
 if [ "$res" = "true" ]
 then

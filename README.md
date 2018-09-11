@@ -1,6 +1,8 @@
 # Blockchain Federal Argentina
 ## TEST NETWORK
 
+## Official URL: https://gitlab.bfa.ar/blockchain/nucleo
+
 1. Install geth
    - For Debian read doc/compiling-geth-on-debian.txt
    - For Ubuntu read doc/installing-geth-on-ubuntu.txt
@@ -24,12 +26,12 @@
       - If the text can not be found, it is because your insert transaction still isn't in the blockchain. Wait a bit and try again.
     - Try the basic `explorer.sh`. It follows "latest" by default, but you can specify a block number as argument, e.g. `explorer.sh 0` to see genesis (block 0).
     - Try out `walker.pl`
-12. Install node.js so you can do better scripts locally:
-    `sudo apt-key adv --keyserver keyserver.ubuntu.com --recv 68576280`
-    `sudo apt-add-repository "deb https://deb.nodesource.com/node_7.x $(lsb_release -sc) main"`
-    `sudo apt-get update`
-    `sudo apt-get install nodejs`
-    `npm init -y`
+12. Install node.js so you can do better scripts locally:  
+    `sudo apt-key adv --keyserver keyserver.ubuntu.com --recv 68576280`  
+    `sudo apt-add-repository "deb https://deb.nodesource.com/node_7.x $(lsb_release -sc) main"`  
+    `sudo apt-get update`  
+    `sudo apt-get install nodejs`  
+    `npm init -y`  
     `npm install web3`
 
 There are other "interesting" programs in the bin/ and src/ directories.
@@ -50,9 +52,9 @@ requires: **geth**, **solc**, **jq**
 
 Compiles and deploys a contract to the blockchain. A local "node1" must already be running and synchronized.
 
-Argument 1 is the contract to compile.
+Argument 1 is the filename of the contract to compile.
 
-Example: `create.contract src/contract.TimestampAuthority.sol`
+Example: `create.contract src/TimestampAuthority.sol`
 
 ## tsa-insert.sh
 requires: **geth**
@@ -69,7 +71,7 @@ requires: **curl**, **jq**, **tput** _(ncurses-bin)_, _(curl)_
 
 Simple script to look at blocks
 
-## src/contract.TimeStampAuthority.sol
+## src/TimeStampAuthority.sol
 
 The initial Timestamp service.
 
