@@ -1,7 +1,7 @@
 // vim:filetype=javascript
 pragma solidity ^0.4.24;
 
-contract GasWell {
+contract Distillery {
     address     owner;
     struct      Allowances {
         address         beneficiary;
