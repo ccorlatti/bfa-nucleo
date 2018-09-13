@@ -47,14 +47,14 @@ request: **geth**
 
 Connects you to your running local geth.
 
-## create.contract
+## compile.and.deploy.contract
 requires: **geth**, **solc**, **jq**
 
 Compiles and deploys a contract to the blockchain. A local "node1" must already be running and synchronized.
 
 Argument 1 is the filename of the contract to compile.
 
-Example: `create.contract src/TimestampAuthority.sol`
+Example: `compile.and.deploy.contract src/TimestampAuthority.sol`
 
 ## tsa-insert.sh
 requires: **geth**
