@@ -6,10 +6,8 @@ source ${BFAHOME}/bin/libbfa.sh || exit 1
 bootnodeid=6c81b38551fec2f1142b58ed65137cc1b7dfdc7b35bc556ef26604c41e30fcdeb12212b3c19913584f71dc7bf87d76cd67fa523e96996c0f148390fb76fdc5f7
 bootnodev6=2800:40:1:6::135
 bootnodev4=200.68.65.135
-bootnodeport=5445
+bootnodeport=30301
 bootnodes="enode://${bootnodeid}@[$bootnodev6]:${bootnodeport},enode://${bootnodeid}@[$bootnodev4]:${bootnodeport}"
-
-bfaconfig max
 
 function accountlist
 {
@@ -65,18 +63,13 @@ function getsyncmode
         set -x
         geth			            \
 	    --datadir ${BFANODEDIR}	    \
-	    --networkid $BFANETWORKID       \
+	    --networkid ${BFANETWORKID}     \
 	    --bootnodes "${bootnodes}"      \
 	    --rpc			    \
 	    --rpcport $rpcport	            \
 	    --rpcapi "eth,net,web3,admin,clique,miner,personal"	\
 	    --port $netport		    \
 	    --nousb			    \
-            --txpool.nolocals               \
-            --txpool.accountslots 128       \
-            --txpool.globalslots 32768      \
-            --txpool.accountqueue 512       \
-            --txpool.globalqueue 8192       \
             --gcmode archive                \
 	    --cache 512		            \
 	    --verbosity 3		    \

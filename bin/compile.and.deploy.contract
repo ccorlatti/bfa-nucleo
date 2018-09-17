@@ -32,7 +32,7 @@ var address = rcpt.contractAddress
 var pubcontract = mycontract.at(address)
 console.log( pubcontract.address )
 EOT
-    echo '*** Creating contract. This will take at least 16 seconds.'
+    echo '*** Creating contract. Be patient.'
     outfile=$( mktemp )
     cleanup "$outfile"
     geth_exec_file $js > $outfile
@@ -65,6 +65,5 @@ contractname=${filename%%.sol}
 contractname=${contractname##*/}
 contractname=${contractname##contract.}
 contractname=${contractname%.*}
-bfaconfig max
 prereq jq solc geth
 create

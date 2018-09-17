@@ -31,7 +31,6 @@ function json_result
   echo "$json" | jq -r '.result'
 }
 
-bfaconfig node
 json_query admin_peers
 numpeers=$( json_result | json_arraylength )
 statusfile=$( mktemp )

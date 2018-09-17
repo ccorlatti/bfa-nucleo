@@ -31,7 +31,6 @@ function modefilter
     true
 }
 
-bfaconfig node
 mode=$( cat ${BFANODEDIR}/syncmode 2>/dev/null || true )
 mode=${mode:-${defaultmode}}
 orgmode=$mode
