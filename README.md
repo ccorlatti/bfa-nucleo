@@ -16,7 +16,7 @@
    - `npm install web3`
 3. Install the BFA software:
    - `git clone https://gitlab.bfa.ar/blockchain/nucleo.git`
-4. `source ${HOME}/bfa/bin`
+4. `source ${HOME}/bfa/bin/env`
    - You can include this line in your .bash_profile if you want. It is perfectly safe to source it multiple times.
    - `echo 'source ${HOME}/bfa/bin' > ~/.bashrc`
 5. Add crontab to start on system reboot (if you are running a sealer you MUST do this):
