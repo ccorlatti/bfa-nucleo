@@ -2,7 +2,7 @@
 # 20180626 Robert Martin-Legene <robert@nic.ar>
 
 trap "echo Argh! ; exit 1" ERR
-set -e -o errtrace
+set -o errtrace
 
 function    fatal()
 {
