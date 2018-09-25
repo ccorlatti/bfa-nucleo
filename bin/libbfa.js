@@ -125,9 +125,10 @@ module.exports = class Libbfa
         var     contractaddress     =   this.fs.realpathSync( contractdir ).replace(/^.*\//, '');
         if ( contractaddress == undefined )
             return;
-        var     abi                 =   JSON.parse(
-            this.fs.readFileSync( contractdir + '/abi' ).toString()
-        );
+        var     abistr              =   this.fs.readFileSync( contractdir + '/abi' ).toString();
+        if ( abistr == undefined )
+            return;
+        var     abi                 =   JSON.parse( abistr );
         if ( abi == undefined )
             return;
         var     c                   =   new w3.eth.Contract( abi, contractaddress );
