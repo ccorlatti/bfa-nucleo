@@ -182,7 +182,7 @@ fi
 # BFAACCOUNT
 if [ -z "$BFAACCOUNT" ]
 then
-    if [ ! -d "${BFANODEDIR}/keystore" ]
+    if ! ls -1d ${BFANODEDIR}/keystore/*--* >/dev/null 2>&1
     then
         echo "No accounts found. Creating a new one (they are free)."
         geth --cache 0 --datadir ${BFANODEDIR} --password /dev/null account new
