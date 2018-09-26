@@ -2,6 +2,10 @@
 
 NODEJSPGP=0x68576280
 
+# /root often does not have enough space, so we create a directory in /home
+# for building, which we hope has more space.
+NEW=/home/root/new
+
 trap 'exit 1' ERR
 set -o errtrace
 # Be verbose
@@ -62,8 +66,8 @@ function golanginstall
     if [ ! -d /usr/local/go ]
     then
         info Downloading package of go binaries.
-        mkdir -p ~/new
-        cd       ~/new
+        mkdir -p ${NEW}
+        cd       ${NEW}
         local arch=
         case "$(uname -m)" in
             x86_64)
@@ -105,21 +109,21 @@ function golanginstall
 
 function gethinstall
 {
-    mkdir -p ~/new
-    cd       ~/new
+    mkdir -p ${NEW}
+    cd       ${NEW}
     info Download geth source code.
     test -d go-ethereum ||
         git clone https://github.com/ethereum/go-ethereum
-    cd      ~/new/go-ethereum
+    cd      ${NEW}/go-ethereum
     info Running git pull to ensure that the local go-ethereum repo is up-to-date.
     git pull
     #
-    cd ~/new/go-ethereum
+    cd ${NEW}/go-ethereum
     info Compiling geth
     make all &&
       echo Ignore that last line, if it tells you to run geth now.
     mkdir -p ~bfa/bin
-    cp -vp ~/new/go-ethereum/build/bin/{geth,bootnode,abigen,ethkey,puppeth,rlpdump,wnode,swarm,swarm-smoke} ~bfa/bin/
+    cp -vp ${NEW}/go-ethereum/build/bin/{geth,bootnode,abigen,ethkey,puppeth,rlpdump,wnode,swarm,swarm-smoke} ~bfa/bin/
     chown -R bfa:bfa ~bfa
 }
 
@@ -175,7 +179,7 @@ function welcome
 
 
 # development tools
-aptinstall dirmngr apt-transport-https curl git curl build-essential
+aptinstall dirmngr apt-transport-https curl git curl build-essential sudo
 usersetup
 nodejsinstall
 web3install
