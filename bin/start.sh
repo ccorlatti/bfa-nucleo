@@ -57,8 +57,8 @@ fi
 
 # Start the node.
 (
-    echo ${BASHPID} > ${BFANODEDIR}/start-loop.pid
     flock --nonblock --exclusive 9 || exit 1
+    echo ${BASHPID} > ${BFANODEDIR}/start-loop.pid
     while :
     do
         echo
