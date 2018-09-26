@@ -160,6 +160,7 @@ function aptinstall
         dpkg --verify $pkg 2>/dev/null ||
         info Installing $pkg &&
         apt -y install $pkg
+    done
 }
 
 function usersetup
