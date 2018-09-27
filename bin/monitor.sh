@@ -29,7 +29,7 @@ echo "total-peer-count: ${numpeers}"    >>  ${statusfile}
 peercount=0
 for idx in $( seq 0 $(( $numpeers - 1 )) )
 do
-  eth=$( echo "$json" | jq -r .result[$idx].protocols.eth )
+  eth=$( echo "$json" | jq -r .[$idx].protocols.eth )
   if [ "$eth" = "handshake" ]
   then
     continue
@@ -37,11 +37,11 @@ do
   #echo -n "$idx: "; echo "$eth" | jq -c
   remoteid=$(
 	echo "$json" |
-	jq -r .result[$idx].id
+	jq -r .[$idx].id
   )
   remoteaddress=$(
 	echo "$json" |
-	jq -r .result[$idx].network.remoteAddress
+	jq -r .[$idx].network.remoteAddress
   )
   remoteip=$(
 	echo "$remoteaddress" |
