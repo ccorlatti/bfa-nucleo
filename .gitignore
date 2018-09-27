@@ -1,5 +1,6 @@
 */lastseen
-*/node*
 */status
 cache
 */cache
+network/node
+network/bootnode
