@@ -80,6 +80,25 @@ function startbootnode
     ) 9>> $pidfile
 }
 
+function startmonitor
+{
+    local   pidfile=${BFANETWORKDIR}/monitor.pid
+    (
+        flock --nonblock --exclusive 9 || (
+            echo "A monitor is already running."
+            false
+        ) || exit
+        sleep 15
+        while :
+        do
+            monitor.sh &
+            echo $! > $pidfile
+            wait
+            sleep 60
+        done &
+    ) 9>> $pidfile
+}
+
 function startgeth
 {
   # Start the node.
@@ -121,3 +140,4 @@ function startgeth
 
 startgeth
 startbootnode
+startmonitor

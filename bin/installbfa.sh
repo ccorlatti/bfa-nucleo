@@ -163,6 +163,7 @@ function usersetup
         info Adding to automatically source \~bfa/bfa/bin/env via .bashrc
         echo 'source ~/bfa/bin/env' >> .bashrc
     fi
+    mkdir ~bfa/bfa/network
 }
 
 function cronit
