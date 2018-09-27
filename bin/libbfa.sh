@@ -10,7 +10,12 @@ function    fatal()
     exit 1
 }
 
-trap "fatal Argh!" ERR
+function    errtrap
+{
+    fatal "${ERRTEXT:-Argh!}"
+}
+
+trap errtrap ERR
 test -n "$BASH_VERSION"		                                ||
     fatal "This file must be source(d) from bash."
 test "$( caller 2>/dev/null | awk '{print $1}' )" != "0"	||
