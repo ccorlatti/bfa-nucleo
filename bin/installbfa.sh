@@ -133,8 +133,10 @@ function aptinstall
     do
         # consider apt install --install-suggests if you are masochist
         dpkg --verify $pkg 2>/dev/null ||
-        info Installing $pkg &&
-        apt -y install $pkg
+        (
+            info Installing $pkg
+            apt -y install $pkg
+        )
     done
 }
 
@@ -180,6 +182,7 @@ function welcome
 
 # development tools
 aptinstall dirmngr apt-transport-https curl git curl build-essential sudo
+aptinstall jq libjson-perl libwww-perl
 usersetup
 nodejsinstall
 web3install
