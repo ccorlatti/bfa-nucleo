@@ -21,6 +21,22 @@ test -n "$BASH_VERSION"		                                ||
 test "$( caller 2>/dev/null | awk '{print $1}' )" != "0"	||
     fatal "This file must be source(d), not executed."
 
+function    yesno
+{
+    local   defreply=${1,,}
+    local   yn=Yn
+    test "$defreply" = "n" &&
+        yn=yN
+    shift
+    REPLY=
+    read -p "$* [${yn}]: " -n 1 -e
+    REPLY=${REPLY,,}
+    if [ "$REPLY" != "y" -a "$REPLY" != "n" ]
+    then
+        REPLY=$defreply
+    fi
+}
+
 function    cleanup
 {
     if  [ $# -gt 0 ]

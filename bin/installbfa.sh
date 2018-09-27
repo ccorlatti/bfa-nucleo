@@ -57,7 +57,7 @@ function web3install
     )
     # nodejs package(s) that we need.
     echo 'require("web3")' | sudo --set-home -u bfa nodejs 2>/dev/null && return
-    info Installing nodejs module: web3
+    info Installing nodejs module: web3 "(will show many warnings)"
     sudo --set-home -u bfa npm install web3
 }
 
