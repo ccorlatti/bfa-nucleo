@@ -3,27 +3,28 @@
 if [ -z "${BFAHOME}" ]; then echo "\$BFAHOME not set. Did you source bfa/bin/env ?" >&2; exit 1; fi
 source ${BFAHOME}/bin/libbfa.sh || exit 1
 
-bootnodeid=6c81b38551fec2f1142b58ed65137cc1b7dfdc7b35bc556ef26604c41e30fcdeb12212b3c19913584f71dc7bf87d76cd67fa523e96996c0f148390fb76fdc5f7
-bootnodev6=2800:40:1:6::135
-bootnodev4=200.68.65.135
-bootnodeport=5445
-bootnodes="enode://${bootnodeid}@[$bootnodev6]:${bootnodeport},enode://${bootnodeid}@[$bootnodev4]:${bootnodeport}"
-
-bfaconfig max
+bootNICv4="enode://59ae768ecdee632e0daceccb6f71b215392eba89230d626573f2fb4e9c0786c9a661027ab7343820ca63d96fe48ffd81ed1bf6e4d512f0ba50ec072c9efd9e4e@[200.108.146.101]:30301"
+bootUNCv4="enode://82b66b13d7addcf9ffe1e4e972a105f6ccf50557161c4a0978a5d9ce595ababde609ea8a49897ae89b1d41e90551cb2e9241363238593e950ca68bd5af7c24d6@[200.16.28.28]:30301"
+bootnodes="${bootUNCv4},${bootNICv4}"
 
 function accountlist
 {
     local accts=
-    for file in ${BFANODEDIR}/keystore/*--*
+    local filename
+    for filename in ${BFANODEDIR}/keystore/*--*
     do
-	if [ -r "$file" ]
+	if [ -r "$filename" -a ${#filename} -ge 40 ]
 	then
-	    acct=$( echo $file | sed 's/^.*--//' )
+	    acct=${filename:$(( ${#filename} - 40 ))}
 	    accts="${accts},${acct}"
 	fi
     done
-    # strip first comma
-    echo "--password /dev/null --unlock ${accts:1}"
+    # strip leading comma
+    accts=${accts#,}
+    if [ ${#accts} -ge 40 ]
+    then
+        echo "--password /dev/null --unlock ${accts}"
+    fi
 }
 
 # touch the "miner" file if you are authorized to mine
@@ -46,44 +47,109 @@ function getsyncmode
     echo "--syncmode ${syncmode}"
 }
 
+test -n "${BFAACCOUNT}"     ||
+    fatal "No account defined."
 
-# Start the miner.
-(
-    flock --nonblock --exclusive 9 || exit 1
-    if [ -t 1 ]
-    then
-        echo Logging everything to ${BFANODEDIR}/log
-        echo Consider running: tail -n 1000 -F ${BFANODEDIR}/log
-    fi
-    while :
-    do
-        echo
-        echo '***'
-        echo
-        # (re)configure parameters (you never know if they changed)
-	flexargs="$( accountlist) $( getminer ) $( getsyncmode ) --extradata $( extradata )"
-        set -x
-        geth			            \
-	    --datadir ${BFANODEDIR}	    \
-	    --networkid $BFANETWORKID       \
-	    --bootnodes "${bootnodes}"      \
-	    --rpc			    \
-	    --rpcport $rpcport	            \
-	    --rpcapi "eth,net,web3,admin,clique,miner,personal"	\
-	    --port $netport		    \
-	    --nousb			    \
-            --txpool.nolocals               \
-            --txpool.accountslots 128       \
-            --txpool.globalslots 32768      \
-            --txpool.accountqueue 512       \
-            --txpool.globalqueue 8192       \
-            --gcmode archive                \
-	    --cache 512		            \
-	    --verbosity 3		    \
-	    ${flexargs}			    &
-        set +x
-        echo $! > ${BFANODEDIR}/geth.pid
-        wait
-        sleep 60
-    done 2>&1 | ${BFAHOME}/bin/log.sh ${BFANODEDIR}/log &
-) 9>> ${BFANODEDIR}/geth.pid
+
+function startbootnode
+{
+    local   ERRTEXT="bootnode section failed"
+    local   keyfile=${BFANETWORKDIR}/bootnode/key
+    local   pidfile=${BFANETWORKDIR}/bootnode/bootnode.pid
+    which bootnode >/dev/null 2>&1  || return 0
+    test -r $keyfile                || return 0
+    (
+        flock --nonblock --exclusive 9 || (
+            echo "A bootnode is already running."
+            false
+        ) || exit
+        if [ -t 1 ]
+        then
+            echo Starting bootnode.
+        fi
+        while :
+        do
+            echo
+            echo '***'
+            echo
+            bootnode --nodekey $keyfile &
+            echo $! > $pidfile
+            wait
+            sleep 60
+        done 2>&1 | ${BFAHOME}/bin/log.sh ${BFANETWORKDIR}/bootnode/log &
+    ) 9>> $pidfile
+}
+
+function startmonitor
+{
+    local   ERRTEXT="monitor section failed"
+    local   pidfile=${BFANETWORKDIR}/monitor.pid
+    (
+        flock --nonblock --exclusive 9 || (
+            echo "A monitor is already running."
+            false
+        ) || exit
+        if [ -t 1 ]
+        then
+            echo Running monitor every 60 seconds.
+        fi
+        while :
+        do
+            monitor.sh &
+            echo $! > $pidfile
+            wait
+            sleep 60
+        done &
+    ) 9>> $pidfile
+}
+
+function startgeth
+{
+    # Start the node.
+    local   ERRTEXT="geth section failed"
+    which geth >/dev/null 2>&1        || return 0
+    (
+        flock --nonblock --exclusive 9  || (
+            echo "A geth is already running."
+            false
+        ) || exit 1
+        echo ${BASHPID} > ${BFANODEDIR}/start-loop.pid
+        if [ -t 1 ]
+        then
+            echo Starting geth
+            echo Logging everything to ${BFANODEDIR}/log
+            echo Consider running: tail -n 1000 -F ${BFANODEDIR}/log
+        fi
+        while :
+        do
+            ERRTEXT="geth"
+            echo
+            echo '***'
+            echo
+            # (re)configure parameters (you never know if they changed)
+	    flexargs="$( accountlist) $( getminer ) $( getsyncmode ) --extradata $( extradata )"
+            set -x
+            geth			            \
+	        --datadir ${BFANODEDIR}	            \
+	        --networkid ${BFANETWORKID}         \
+	        --bootnodes "${bootnodes}"          \
+	        --rpc			            \
+	        --rpcport $rpcport	            \
+	        --rpcapi "eth,net,web3,admin,clique,miner,personal"	\
+	        --port $netport		            \
+	        --nousb			            \
+                --gcmode archive                    \
+	        --cache 512		            \
+	        --verbosity ${BFAVERBOSITY:-3}	    \
+	        ${flexargs}			    &
+            set +x
+            echo $! > ${BFANODEDIR}/geth.pid
+            wait
+            sleep 60
+        done 2>&1 | ${BFAHOME}/bin/log.sh ${BFANODEDIR}/log &
+    ) 9>> ${BFANODEDIR}/start-loop.pid
+}
+
+startgeth
+startbootnode
+startmonitor

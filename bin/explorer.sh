@@ -4,7 +4,6 @@
 if [ -z "${BFAHOME}" ]; then echo "\$BFAHOME not set. Did you source bfa/bin/env ?" >&2; exit 1; fi
 source ${BFAHOME}/bin/libbfa.sh || exit 1
 
-bfaconfig max
 prereq tput curl
 cd "${BFANETWORKDIR}"
 width=$(	tput cols           )

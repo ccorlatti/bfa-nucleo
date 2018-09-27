@@ -1,6 +1,7 @@
 */lastseen
-*/node*
 */status
 cache
 */cache
-network5445/contracts/*
+network*/node
+network*/bootnode
+network*/contracts/*

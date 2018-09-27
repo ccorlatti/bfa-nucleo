@@ -1,0 +1,193 @@
+#!/bin/bash
+
+NODEJSPGP=0x68576280
+
+# /root often does not have enough space, so we create a directory in /home
+# for building, which we hope has more space.
+NEW=/home/root/new
+
+trap 'exit 1' ERR
+set -o errtrace
+# Be verbose
+set -e
+
+if [ `id -u` -ne 0 ]
+then
+    echo "We are not root, but we need to be. Trying sudo now."
+    exec sudo $0
+fi
+
+function    info
+{
+    echo
+    echo '***'
+    echo "*** $@"
+    echo '***'
+}
+
+# For getting a recent nodejs
+function nodejsinstall
+{
+    info nodejs
+    # Nodejs software repository PGP key
+    if [ `apt-key export ${NODEJSPGP} 2>&1 | wc -l` -le 50 ]
+    then
+        info Adding nodejs software repository PGP key
+        apt-key adv --keyserver keyserver.ubuntu.com --recv ${NODEJSPGP}
+    fi
+    local file=/etc/apt/sources.list.d/nodesource.list
+    if [ ! -r "$file" ]
+    then
+        info Adding nodejs repository to apt sources.
+        echo "deb https://deb.nodesource.com/node_10.x $(lsb_release -sc) main" > $file
+        info And now updating the software package list.
+        apt update
+    fi
+    # nodejs also provides npm
+    aptinstall nodejs
+}
+
+function web3install
+{
+    (
+        cd ~bfa
+        test -r package.json ||
+            info Initialising nodejs. &&
+            sudo --set-home -u bfa npm init -y
+    )
+    # nodejs package(s) that we need.
+    echo 'require("web3")' | sudo --set-home -u bfa nodejs 2>/dev/null && return
+    info Installing nodejs module: web3 "(will show many warnings)"
+    sudo --set-home -u bfa npm install web3
+}
+
+function golanginstall
+{
+    if [ ! -d /usr/local/go ]
+    then
+        info Downloading package of go binaries.
+        mkdir -p ${NEW}
+        cd       ${NEW}
+        local arch=
+        case "$(uname -m)" in
+            x86_64)
+                arch=amd64
+                ;;
+            *)
+                echo Do not know how to help you. >&2
+                exit 1
+                ;;
+        esac
+
+        #Download go*.linux-${ARCH}.tar.gz from https://golang.org/dl/
+        golangurl=$(
+            curl -f https://golang.org/dl/ 2>/dev/null |
+            grep linux-${arch}.tar.gz |
+            grep downloadBox |
+            sed 's/.*href="//;s/".*//' |
+            head -1
+        )
+        name=$( basename $golangurl )
+        if [ -r "$name" ]
+        then
+            # If we have the download, check if it is corrupt
+            tar -ztf "$name" >/dev/null 2>&1    ||
+            rm -f "$name"
+        fi
+        if [ ! -r "$name" ]
+        then
+            curl -f -O $golangurl               ||
+                rm -f "$name"
+        fi
+        # Integrity checking the archive
+        tar -xzf "$name"
+        info Unpacking $name into /usr/local
+        tar -C /usr/local -xzf go*.tar.gz
+    fi
+    PATH=${PATH}:/usr/local/go/bin
+}
+
+function gethinstall
+{
+    mkdir -p ${NEW}
+    cd       ${NEW}
+    info Download geth source code.
+    test -d go-ethereum ||
+        git clone https://github.com/ethereum/go-ethereum
+    cd      ${NEW}/go-ethereum
+    info Running git pull to ensure that the local go-ethereum repo is up-to-date.
+    git pull
+    #
+    cd ${NEW}/go-ethereum
+    info Compiling geth
+    make all &&
+      echo Ignore that last line, if it tells you to run geth now.
+    mkdir -p ~bfa/bin
+    cp -vp ${NEW}/go-ethereum/build/bin/{geth,bootnode,abigen,ethkey,puppeth,rlpdump,wnode,swarm,swarm-smoke} ~bfa/bin/
+    chown -R bfa:bfa ~bfa
+}
+
+function aptinstall
+{
+    for pkg in $*
+    do
+        # consider apt install --install-suggests if you are masochist
+        dpkg --verify $pkg 2>/dev/null ||
+        (
+            info Installing $pkg
+            apt -y install $pkg
+        )
+    done
+}
+
+function usersetup
+{
+    if ! id bfa >/dev/null 2>&1
+    then
+        info Adding required user \"bfa\"
+        adduser --disabled-password --gecos 'Blockchain Federal Argentina' bfa
+    fi
+    cd ~bfa
+    # cloning if not done already
+    if [ ! -d ~bfa/bfa ]
+    then
+        git clone https://gitlab.bfa.ar/blockchain/nucleo.git bfa
+    fi
+    # updating
+    cd ~bfa/bfa
+    git pull
+    #
+    cd ~bfa
+    if expand < .bashrc | grep -Evq 'source .*bfa/bin/env'
+    then
+        info Adding to automatically source \~bfa/bfa/bin/env via .bashrc
+        echo 'source ~/bfa/bin/env' >> .bashrc
+    fi
+    mkdir -p ~bfa/bfa/network
+}
+
+function cronit
+{
+    if [ $( ( crontab -u bfa -l 2>/dev/null || true ) | grep -E 'bfa/bin/cron.sh$' | wc -l ) -eq 0 ]
+    then
+        info Install crontab to start automatically upon reboot
+        (( crontab -u bfa -l 2>/dev/null || true ) ; echo '@reboot bfa/bin/cron.sh' ) | crontab -u bfa -
+    fi
+}
+
+function welcome
+{
+    info "(re)log in as user bfa"
+}
+
+
+# development tools
+aptinstall dirmngr apt-transport-https curl git curl build-essential sudo
+aptinstall jq libjson-perl libwww-perl
+usersetup
+nodejsinstall
+web3install
+golanginstall
+gethinstall
+cronit
+welcome
