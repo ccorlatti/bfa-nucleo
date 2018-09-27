@@ -63,7 +63,7 @@ then
     then
         if [ -r "${BFANODEDIR}/geth.pid" ]
         then
-            local pid=$( cat ${BFANODEDIR}/geth.pid )
+            pid=$( cat ${BFANODEDIR}/geth.pid )
             kill -0 $pid 2>/dev/null &&
                 echo "Killing running geth." &&
                 killed=1
