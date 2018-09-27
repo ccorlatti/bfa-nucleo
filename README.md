@@ -15,7 +15,7 @@
 5. Start synchronizing. Synchronizing can take a while. (This script is automatically run at system restart.)
    - as bfa: `start.sh`
 7. Monitor the logs with `bfalog.sh`. Press CTRL-C at any time to stop the `tail -f`.
-8. Change your node's settings with `syncmode.sh`
+8. Change your node's settings with `admin.sh syncmode`
    - Do this before you have synced too much in the step before, as it might remove all your downloaded chain data and restart synchronizing the chain.
 9. Wait for it to finish synchronizing.
 10. Run `maymine.sh` to update your configuration (detects if you are allowed to seal/mine or not). You can run this as often as you wish. If you try to mine/seal but is not allowed, your log will show errors (but no harm done).

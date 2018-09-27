@@ -6,17 +6,6 @@ source ${BFAHOME}/bin/libbfa.sh || exit 1
 
 defaultmode="fast"
 
-echo "Available synchronization modes:"
-echo "  full : verify all blocks and all transactions since genesis (most secure)"
-echo "  fast : verify all blocks but not all transactions (faster than full, but less certain)"
-echo "  light: Makes this node into a light node which downloads almost"
-echo "         nothing, but relies on fast and full nodes in the network"
-echo "         to answer it's requests. This is the fastest and uses least"
-echo "         local resources, but outsources all trust to another node."
-echo "Default mode is fast, because for many, it is a healthy compromise"
-echo "between speed and paranoia. You can change the setting, according to"
-echo "your needs."
-
 function modefilter
 {
     case "$mode" in
@@ -30,6 +19,17 @@ function modefilter
     esac
     true
 }
+
+echo "Available synchronization modes:"
+echo "  full : verify all blocks and all transactions since genesis (most secure)"
+echo "  fast : verify all blocks but not all transactions (faster than full, but less certain)"
+echo "  light: Makes this node into a light node which downloads almost"
+echo "         nothing, but relies on fast and full nodes in the network"
+echo "         to answer it's requests. This is the fastest and uses least"
+echo "         local resources, but outsources all trust to another node."
+echo "Default mode is fast, because for many, it is a healthy compromise"
+echo "between speed and paranoia. You can change the setting, according to"
+echo "your needs."
 
 mode=$( cat ${BFANODEDIR}/syncmode 2>/dev/null || true )
 mode=${mode:-${defaultmode}}
