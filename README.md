@@ -3,6 +3,8 @@
 ## Website: https://www.bfa.ar/
 ## Repo: https://gitlab.bfa.ar/blockchain/nucleo.git
 
+This guide should work on Debian derived systems. Tested on *Debian* and *Ubuntu Server* with no GUI to be installed in either.
+
 1. Install `git`
    - as root: `apt install git`
 2. Clone the official BFA repository
