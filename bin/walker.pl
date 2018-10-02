@@ -10,6 +10,7 @@ BEGIN {
     die "\$BFAHOME not set. Did you source bfa/bin/env ?\n"
         unless exists $ENV{BFAHOME};
 }
+use lib $ENV{'BFAHOME'}.'/bin';
 use libbfa;
 use Data::Dumper;
 my  $libbfa;
