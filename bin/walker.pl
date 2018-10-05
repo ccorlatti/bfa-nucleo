@@ -373,7 +373,7 @@ sub sprint
             $txt.=  sprintf
                 "Confirming signer at epoch: 0x%s with an ETH balance of %s\n",
                 $sealer,
-                balance->new->get($libbfa, $sealer, $self->number);
+                balance->new($libbfa, $sealer, $self->number);
             $lines++;
         }
     }
