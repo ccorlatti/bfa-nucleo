@@ -5,6 +5,9 @@
 
 Esta guía debería funcionar en Debian o sus derivados. Testeado en *Debian* y *Ubuntu server* sin la GUI instalada en ninguno de ellos.
 
+([Capturas de pantallas instalando un Ubuntu 18.04](https://gitlab.bfa.ar/blockchain/nucleo/wikis/Instalacion-en-ubuntu-server-18.04))
+
+
 1. Instalá `git`
    - como root: `apt install git`
 2. Cloná el repositorio oficial BFA
