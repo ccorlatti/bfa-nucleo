@@ -13,16 +13,16 @@ contract Sealers {
     struct Proposal {
         address         victim;     // Whom are we voting about.
         uint            votestart;  // In which block did this vote begin?
-        bool		    promotion;  // true=promotion, false=demotion
-        address[]	    voters;     // List of voters.
+        bool		promotion;  // true=promotion, false=demotion
+        address[]	voters;     // List of voters.
     }
-    address[]           public  sealers;
-    Proposal[]          public  sealerproposals;
+    address[]           private sealers;
+    Proposal[]          private sealerproposals;
 
     event               voteCast( address voter, address victim, bool promotionOrDemotion );
     event               adminChange( address admin, bool promotionOrDemotion );
 
-    constructor()   public
+    constructor() public
     {
         sealers.push( msg.sender );
     }
@@ -45,11 +45,6 @@ contract Sealers {
     function    isSealer( address subject ) public view returns (bool)
     {
         return ( _findAddressInList( sealers, subject ) > 0 );
-    }
-
-    function    requireSealer( address subject ) public view
-    {
-        require( isSealer(subject), "Not sealer" );
     }
 
     // Returns an index to the position of the needle inside haystack.
@@ -197,12 +192,13 @@ contract Sealers {
 
         // Is already Sealer and want to promote him?
         // Can't promote someone who is already a sealer.
-        if ( isSealer(victim) && promotion )
+        bool victimSealer   =   isSealer( victim );
+        if ( victimSealer && promotion )
             return false;
 
         // Is not Sealer and want to demote him?
         // Can't demote someone who is not a sealer.
-        if ( !isSealer(victim) && !promotion )
+        if ( !victimSealer && !promotion )
             return false;
 
         // See if the voter is already in the list of voters for this [victim,promotion] tuple
