@@ -86,6 +86,20 @@ module.exports = class Libbfa
                 params: 0
             }]
         });
+        w3.eth.extend({
+            methods: [{
+                name: 'minerstart',
+                call: 'miner_start',
+                params: 0
+            }]
+        });
+        w3.eth.extend({
+            methods: [{
+                name: 'minerstop',
+                call: 'miner_stop',
+                params: 0
+            }]
+        });
         if ( undefined != process.env.BFAACCOUNT ) {
             w3.eth.defaultAccount  =   this.account;
         }
