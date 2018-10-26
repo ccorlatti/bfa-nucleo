@@ -102,7 +102,7 @@ function startmonitor
         fi
         while :
         do
-            monitor.sh &
+            monitor.js &
             echo $! > $pidfile
             wait
             sleep 60
