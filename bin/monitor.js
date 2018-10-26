@@ -26,10 +26,12 @@ function    monitor()
                     }
                 }
             );
-            console.log(
+            bfa.fs.writeFileSync(
+                bfa.networkdir + '/status', 
                 "UTC: " + now.toUTCString() + "\n"
-                + "BFA peers: " + peers.length + "\n"
-                + peers.sort().join("\n")
+                    + "BFA peers: " + peers.length + "\n"
+                    + peers.sort().join("\n") + "\n",
+                { mode: 0o644 }
             );
         },
         function(x)
