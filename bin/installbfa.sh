@@ -120,8 +120,7 @@ function gethinstall
     #
     cd ${NEW}/go-ethereum
     info Compiling geth
-    make all &&
-      echo Ignore that last line, if it tells you to run geth now.
+    make all
     mkdir -p ~bfa/bin
     cp -vp ${NEW}/go-ethereum/build/bin/{geth,bootnode,abigen,ethkey,puppeth,rlpdump,wnode,swarm,swarm-smoke} ~bfa/bin/
     chown -R bfa:bfa ~bfa
@@ -181,6 +180,9 @@ function welcome
 }
 
 
+# Ubuntu necesita mas repos
+grep -q Ubuntu /etc/issue && apt-add-repository multiverse
+apt update
 # development tools
 aptinstall dirmngr apt-transport-https curl git curl build-essential sudo
 aptinstall jq libjson-perl libwww-perl
