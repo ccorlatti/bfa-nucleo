@@ -100,6 +100,13 @@ module.exports = class Libbfa
                 params: 0
             }]
         });
+        w3.eth.extend({
+            methods: [{
+                name: 'adminpeers',
+                call: 'admin_peers',
+                params: 0
+            }]
+        });
         if ( undefined != process.env.BFAACCOUNT ) {
             w3.eth.defaultAccount  =   this.account;
         }
