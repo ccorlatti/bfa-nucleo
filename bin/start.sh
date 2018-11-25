@@ -14,38 +14,10 @@ enodeDGSI="59ae768ecdee632e0daceccb6f71b215392eba89230d626573f2fb4e9c0786c9a6610
 bootDGSIv4="enode://${enodeDGSI}@[200.108.146.100]:30301"
 bootnodes="${bootARIUv6},${bootARIUv4},${bootUNCv4},${bootDGSIv4}"
 
-function accountlist
-{
-    local accts=
-    local filename
-    for filename in ${BFANODEDIR}/keystore/*--*
-    do
-	if [ -r "$filename" -a ${#filename} -ge 40 ]
-	then
-	    acct=${filename:$(( ${#filename} - 40 ))}
-	    accts="${accts},${acct}"
-	fi
-    done
-    # strip leading comma
-    accts=${accts#,}
-    if [ ${#accts} -ge 40 ]
-    then
-        echo "--password /dev/null --unlock ${accts}"
-    fi
-}
-
 # touch the "miner" file if you are authorized to mine
 # If you don't want to restart after touching the file,
 # you can use attach.sh and issue the command:
 #   miner.start()
-
-function getminer
-{
-    if [ -e "${BFANODEDIR}/miner" ]
-    then
-	echo "--mine"
-    fi
-}
 
 function getsyncmode
 {
@@ -96,17 +68,9 @@ function startmonitor
             echo "A monitor is already running."
             false
         ) || exit
-        if [ -t 1 ]
-        then
-            echo Running monitor every 60 seconds.
-        fi
-        while :
-        do
-            monitor.js &
-            echo $! > $pidfile
-            wait
-            sleep 60
-        done &
+        monitor.js &
+        echo $! > $pidfile
+        wait
     ) 9>> $pidfile
 }
 
@@ -134,12 +98,11 @@ function startgeth
             echo '***'
             echo
             # (re)configure parameters (you never know if they changed)
-	    flexargs="$( accountlist) $( getminer ) $( getsyncmode ) --extradata $( extradata )"
+	    flexargs="$( getsyncmode ) --extradata $( extradata )"
             set -x
             geth			            \
 	        --datadir ${BFANODEDIR}	            \
 	        --networkid ${BFANETWORKID}         \
-	        --bootnodes "${bootnodes}"          \
 	        --rpc			            \
 	        --rpcport $rpcport	            \
 	        --rpcapi "eth,net,web3,admin,clique,miner,personal"	\
@@ -148,7 +111,8 @@ function startgeth
                 --gcmode archive                    \
 	        --cache 512		            \
 	        --verbosity ${BFAVERBOSITY:-3}	    \
-	        ${flexargs}			    &
+	        ${flexargs}			    \
+	        --bootnodes "${bootnodes}"          &
             set +x
             echo $! > ${BFANODEDIR}/geth.pid
             wait

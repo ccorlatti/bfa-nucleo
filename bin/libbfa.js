@@ -81,29 +81,36 @@ module.exports = class Libbfa
         w3.eth.extend({
             //property: 'bfaclique',
             methods: [{
-                name: 'getSigners',
+                name: 'bfaGetSigners',
                 call: 'clique_getSigners',
                 params: 0
             }]
         });
         w3.eth.extend({
             methods: [{
-                name: 'minerstart',
+                name: 'bfaMinerstart',
                 call: 'miner_start',
                 params: 0
             }]
         });
         w3.eth.extend({
             methods: [{
-                name: 'minerstop',
+                name: 'bfaMinerstop',
                 call: 'miner_stop',
                 params: 0
             }]
         });
         w3.eth.extend({
             methods: [{
-                name: 'adminpeers',
+                name: 'bfaAdminpeers',
                 call: 'admin_peers',
+                params: 0
+            }]
+        });
+        w3.eth.personal.extend({
+            methods: [{
+                name:   'bfalistWallets',
+                call:   'personal_listWallets',
                 params: 0
             }]
         });
