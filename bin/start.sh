@@ -68,9 +68,11 @@ function startmonitor
             echo "A monitor is already running."
             false
         ) || exit
-        monitor.js &
-        echo $! > $pidfile
-        wait
+        (
+            monitor.js &
+            echo $! > $pidfile
+            wait
+        ) 2>&1 | ${BFAHOME}/bin/log.sh ${BFANODEDIR}/log &
     ) 9>> $pidfile
 }
 

@@ -107,6 +107,13 @@ module.exports = class Libbfa
                 params: 0
             }]
         });
+        w3.eth.extend({
+            methods: [{
+                name: 'bfaAdminaddPeer',
+                call: 'admin_addPeer',
+                params: 1
+            }]
+        });
         w3.eth.personal.extend({
             methods: [{
                 name:   'bfalistWallets',
