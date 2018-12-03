@@ -101,7 +101,7 @@ function    peerlist()
         },
         function failedToGetAdminPeers(x)
         {
-            console.log( x );
+            // ignore connection problems?
         }
     );
 }
@@ -156,17 +156,15 @@ function    mayseal()
         function failedToGetIsMiningBool(x)
         {
             // Probably geth is not running.
-            console.log(x);
+            //console.log(x);
         }
     );
 }
 
 function    unlock()
 {
-    var         now                 =   new Date();
-    if ( lastUnlock + 600 > now )
+    if ( lastUnlock + 600 > Date.now() / 1000 )
         return;
-    lastUnlock = now;
     web3.eth.personal.bfalistWallets()
     .then(
         function pushone(x)
@@ -192,6 +190,7 @@ function    unlock()
                     promises.push( promise );
                 }
             }
+            lastUnlock = Date.now() / 1000;
         }
         ,
         function err(x)
@@ -208,5 +207,5 @@ function    timer()
     unlock();
 }
 
-peerlist();
-setInterval( timer, 60 * 1000 );
+setTimeout(  timer,      5 * 1000   );
+setInterval( timer,     60 * 1000   );
