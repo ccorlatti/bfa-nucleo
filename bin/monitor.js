@@ -90,7 +90,7 @@ function    peerlist()
             }
             // write network/peers.cache
             // peers.cache is a list of peers we have connected out to in the past.
-            peers.concat( newpeers );
+            peers               =   peers.concat( newpeers );
             if (peers.length > 100)
                 peers.splice( 0, peers.length - 100 );
             bfa.fs.writeFileSync(
