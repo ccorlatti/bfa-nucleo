@@ -47,7 +47,7 @@ function    peerlist()
                             if ( 'string' == typeof(node.enode) )
                             {
                                 info        =   node.enode;
-                                if (peers.indexOf( node.enode ) == -1 )
+                                if (peers.indexOf( node.enode ) == -1 && dir == "out" )
                                     newpeers.push( node.enode );
                             }
                             else

@@ -52,16 +52,16 @@ module.exports = class Libbfa
     {
         var     contractdir             =   [ this.networkdir, 'contracts', name ].join('/');
         if ( ! this.fs.existsSync( contractdir ) )
-            return;
+	    this.fatal( 'The directory containing this contract ("' + contractdir + '") does not exist.' );
         var     contractaddress         =   this.fs.realpathSync( contractdir ).replace(/^.*\//, '');
         if ( undefined == contractaddress )
-            return;
+	    this.fatal( 'Contract address for "' + name + '" not found.' );
         var     abistr                  =   this.fs.readFileSync( contractdir + '/abi' ).toString();
         if ( undefined == abistr )
-            return;
+	    this.fatal( 'ABI for contract "' + name + '" not found' );
         var     abi                     =   JSON.parse( abistr );
         if ( undefined == abi )
-            return;
+	    this.fatal( 'Failed to convert ABI for contract "' + name + '" into JSON.' );
         var     c                       =   new w3.eth.Contract( abi, contractaddress );
         c.abi                           =   abi;
         c.contractaddress               =   contractaddress;
