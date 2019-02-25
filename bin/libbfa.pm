@@ -10,7 +10,7 @@ $Carp::Verbose  =   1;
 
 sub     _cat
 {
-    my      $filename   =   shift;
+    my      ( $self, $filename )    =   @_;
     my      $fh         =   IO::File->new($filename);
     return if not defined $fh;
     local   $_          =   join( '', $fh->getlines );
@@ -26,8 +26,7 @@ sub     _filecontents_or_default
 {
     my  ($self, $filename, $default)   =   @_;
     local   $_  =   $self->_cat( $filename );
-    return $default if not defined $_;
-    return $_;
+    return  defined $_ ? $_ : $default;
 }
 
 sub     new
@@ -68,7 +67,8 @@ sub     new
     }
     #
     $self->{'netport'}  =   $self->_filecontents_or_default( $self->{'nodedir'}.'/netport', 30303 );
-    $self->{'rpcport'}  =   $self->_filecontents_or_default( $self->{'nodedir'}.'/netport',  8545 );
+    $self->{'rpcport'}  =   $self->_filecontents_or_default( $self->{'nodedir'}.'/rpcport',  8545 );
+    $self->{'rpchost'}  =   $self->_filecontents_or_default( $self->{'nodedir'}.'/rpchost', 'http://localhost' );
     $self->{'ua'}       =   LWP::UserAgent->new;
     return $self;
 }
@@ -92,14 +92,20 @@ sub     contract
 
 sub     rpcreq
 {
-    my  ( $self, $opname, @params ) = @_;
-    my  $req        =   HTTP::Request->new( POST => "http://127.0.0.1:".$self->{'rpcport'} );
-    $req->content_type('application/json');
-    my $extra      =   scalar @params
+    my  ( $self, $opname, @params )
+                                =   @_;
+    my      $ua                 =   $self->{'ua'}->clone;
+    $ua->ssl_opts( 'verify_hostname' => 0 );
+    my      $endpoint           =   sprintf '%s:%d', $self->{rpchost}, $self->{'rpcport'};
+    my      $extra              =   scalar @params
         ? sprintf(qq(,\"params\":[%s]), join(',', @params))
         : '';
-    $req->content( qq({"jsonrpc":"2.0","method":"${opname}"${extra},"id":1}));
-    my  $res        =   $self->{'ua'}->request($req);
+    #
+    my      $res                =   $ua->post(
+        $endpoint,
+        'Content-Type'          =>  'application/json',
+        'Content'               =>  qq({"jsonrpc":"2.0","method":"${opname}"${extra},"id":1}),
+    );
     die $res->status_line
         unless $res->is_success;
     return $res->content;
