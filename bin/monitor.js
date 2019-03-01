@@ -11,7 +11,7 @@ var     lastUnlock  =   0;
 
 function    peerlist()
 {
-    web3.eth.bfaAdminpeers().then(
+    web3.bfa.admin.peers(
         function gotAdminPeers( nodelist ) {
             var         now                 =   new Date();
             var         nowpeers            =   [];
@@ -86,7 +86,7 @@ function    peerlist()
                     + " peer" + ( nowpeers.length==1 ? '' : 's' ) + ", so will try to connect to "
                     + enode
                 );
-                web3.eth.bfaAdminaddPeer( enode );
+                web3.bfa.admin.addPeer( enode );
             }
             // write network/peers.cache
             // peers.cache is a list of peers we have connected out to in the past.
@@ -98,10 +98,6 @@ function    peerlist()
                 peers.join("\n") + "\n",
                 { mode: 0o644 }
             );
-        },
-        function failedToGetAdminPeers(x)
-        {
-            // ignore connection problems?
         }
     );
 }
@@ -124,8 +120,7 @@ function    mayseal()
         {
             // Get a list of clique.getSigners, so we can see if we are
             // in the list of authorized sealers.
-            web3.eth.bfaGetSigners()
-            .then(
+            web3.bfa.clique.getSigners(
                 function gotListOfSealers(x)
                 {
                     var lcsealers   =   x.map( name => name.toLowerCase() );
@@ -135,7 +130,7 @@ function    mayseal()
                         if ( ! isMining )
                         {
                             console.log( 'Started to seal.' );
-                            web3.eth.bfaMinerstart();
+                            web3.bfa.miner.start();
                         }
                     }
                     else
@@ -143,20 +138,16 @@ function    mayseal()
                         if ( isMining )
                         {
                             console.log( 'I was trying to seal, but am not authorized. Stopped trying.' );
-                            web3.eth.bfaMinerstop();
+                            web3.bfa.miner.stop();
                         }
                     }
-                },
-                function failedToGetListOfSealers(x)
-                {
-                    console.log(x);
                 }
             );
         },
         function failedToGetIsMiningBool(x)
         {
             // Probably geth is not running.
-            //console.log(x);
+            throw new Error(x);
         }
     );
 }
@@ -165,8 +156,7 @@ function    unlock()
 {
     if ( lastUnlock + 600 > Date.now() / 1000 )
         return;
-    web3.eth.personal.bfalistWallets()
-    .then(
+    web3.bfa.personal.listWallets(
         function pushone(x)
         {
             var     i           =   x.length;
@@ -192,12 +182,7 @@ function    unlock()
             }
             lastUnlock = Date.now() / 1000;
         }
-        ,
-        function err(x)
-        {
-            // we don't care?
-        }
-    )
+    );
 }
 
 function    timer()

@@ -2,6 +2,8 @@
 
 "use strict"
 
+var     request                         =   require('request');
+
 module.exports = class Libbfa
 {
     constructor() {
@@ -76,51 +78,54 @@ module.exports = class Libbfa
 
     newweb3()
     {
-        var     provider                =   'http://127.0.0.1:' + this.rpcport;
-        var     w3                      =   new this.Web3( provider );
-        w3.eth.extend({
-            //property: 'bfaclique',
-            methods: [{
-                name: 'bfaGetSigners',
-                call: 'clique_getSigners',
-                params: 0
-            }]
-        });
-        w3.eth.extend({
-            methods: [{
-                name: 'bfaMinerstart',
-                call: 'miner_start',
-                params: 0
-            }]
-        });
-        w3.eth.extend({
-            methods: [{
-                name: 'bfaMinerstop',
-                call: 'miner_stop',
-                params: 0
-            }]
-        });
-        w3.eth.extend({
-            methods: [{
-                name: 'bfaAdminpeers',
-                call: 'admin_peers',
-                params: 0
-            }]
-        });
-        w3.eth.extend({
-            methods: [{
-                name: 'bfaAdminaddPeer',
-                call: 'admin_addPeer',
-                params: 1
-            }]
-        });
-        w3.eth.personal.extend({
-            methods: [{
-                name:   'bfalistWallets',
-                call:   'personal_listWallets',
-                params: 0
-            }]
-        });
+        var     provider        =   'http://127.0.0.1:' + this.rpcport;
+        var     w3              =   new this.Web3( provider );
+        w3.rpcreq               =   function( opname, params, callback )
+        {
+            var     extra       =   params.join(',');
+            var     body        =   JSON.parse("{"+
+                '"jsonrpc":"2.0",' +
+                '"id":1,' +
+                '"method":"' + opname + '",' +
+                '"params":[' + extra + ']'
+                +"}"
+            );
+            request.post({
+                uri:            'http://localhost:8545',
+                json:           true,
+                body:           body,
+                callback:       function RPCresponse( err, obj )
+                {
+                    if ( err )
+                        throw new Error( err );
+                    if ( obj.body.error && obj.body.error.code && obj.body.error.message )
+                        throw new Error( 'Error ' + obj.body.error.code + ": "+ obj.body.error.message );
+                    callback(obj.body.result);
+                }
+            });
+        };
+        w3.bfa                  =   {
+            clique:             {
+                getSigners:         function clique_getSigners( cb )
+                                    {   w3.rpcreq( 'clique_getSigners',   [], cb ) },
+            },
+            miner:              {
+                start:              function miner_start()
+                                    {   w3.rpcreq( 'miner_start',         [], function(){} ) },
+                stop:               function miner_stop()
+                                    {   w3.rpcreq( 'miner_stop',          [], function(){} ) }
+            },
+            admin:              {
+                peers:              function admin_peers( cb )
+                                    {   w3.rpcreq( 'admin_peers',         [], cb ) },
+                addPeer:            function admin_addPeer( peer )
+                                    {   w3.rpcreq( 'admin_addPeer', [ "\""+peer+"\"" ], function(){} ) }
+            },
+            personal:           {
+                listWallets:        function personal_listWallets( cb )
+                                    {   w3.rpcreq( 'personal_listWallets', [], cb ) }
+            }
+        };
         if ( undefined != process.env.BFAACCOUNT ) {
             w3.eth.defaultAccount  =   this.account;
         }
