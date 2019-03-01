@@ -99,21 +99,34 @@ function    geth_rpc
     echo "$json" | jq .result
 }
 
+function    create_account
+{
+    geth --cache 0 --datadir ${BFANODEDIR} --password /dev/null account new
+}
+
 function    extradata
 {
-    # something uniqueish
-    ## find default interface
-    local def_if=$(
-        ( ip -4 route show ; ip -6 route show ) |
-        expand |
-        sed -ne '/^default /{s/  */ /g;s/^.* dev //;s/ .*//;p;q}'
+    local acct=$(
+        ls -1d "${BFANODEDIR}"/keystore/*--* 2>/dev/null    |
+        head -1                                             |
+        sed 's/.*--//'
     )
-    local mymac=$(
-        ip link show ${def_if} |
-        sed -ne '/link\|ether/{s/^.*link.ether //;s/ .*//;s/://g;p;q}'
-    )
-    #
-    echo -n "${BFAACCOUNT:0:19}.${mymac:0:12}"
+    if [ -n "$acct" ]
+    then
+        # something uniqueish
+        ## find default interface
+        local def_if=$(
+            ( ip -4 route show ; ip -6 route show ) |
+            expand |
+            sed -ne '/^default /{s/  */ /g;s/^.* dev //;s/ .*//;p;q}'
+        )
+        local mymac=$(
+            ip link show ${def_if} |
+            sed -ne '/link\|ether/{s/^.*link.ether //;s/ .*//;s/://g;p;q}'
+        )
+        #
+        echo -n "${acct:0:19}.${mymac:0:12}"
+    fi
 }
 
 function	prereq
@@ -191,6 +204,10 @@ then
     netport=$(      cat ${BFANODEDIR}/netport )
     test $? = 0
 fi
+if [ "$netport" != "30303" ]
+then
+    netportarg="--port ${netport}"
+fi
 #
 # rpcport
 rpcport=8545
@@ -199,18 +216,7 @@ then
     rpcport=$(      cat ${BFANODEDIR}/rpcport )
     test $? = 0
 fi
-#
-# BFAACCOUNT
-if [ -z "$BFAACCOUNT" ]
+if [ "$rpcport" != "8545" ]
 then
-    if ! ls -1d ${BFANODEDIR}/keystore/*--* >/dev/null 2>&1
-    then
-        echo "No accounts found. Creating a new one (they are free)."
-        geth --cache 0 --datadir ${BFANODEDIR} --password /dev/null account new
-    fi
-    BFAACCOUNT=$(
-        ls -1d "${BFANODEDIR}"/keystore/*--* 2>/dev/null    |
-        head -1                                             |
-        sed 's/.*--//'
-    )
+    rpcportarg="--rpcport ${rpcport}"
 fi

@@ -26,10 +26,6 @@ function getsyncmode
     echo "--syncmode ${syncmode}"
 }
 
-test -n "${BFAACCOUNT}"     ||
-    fatal "No account defined."
-
-
 function startbootnode
 {
     local   ERRTEXT="bootnode section failed"
@@ -101,18 +97,26 @@ function startgeth
             echo
             # (re)configure parameters (you never know if they changed)
 	    flexargs="$( getsyncmode ) --extradata $( extradata )"
+            if [ "$netport" != 30303 ]
+            then
+                flexargs="${flexargs} --net $netport"
+            fi
+            if [ "$rpcport" != 30303 ]
+            then
+                flexargs="${flexargs} --rpcport $rpcport"
+            fi
+            if [ -n "$BFAVERBOSITY" -a "$BFAVERBOSITY" != 3 ]
+            then
+                flexargs="${flexargs} --verbosity ${BFAVERBOSITY:-3}"
+            fi
             set -x
             geth			            \
 	        --datadir ${BFANODEDIR}	            \
 	        --networkid ${BFANETWORKID}         \
 	        --rpc			            \
-	        --rpcport $rpcport	            \
 	        --rpcapi "eth,net,web3,admin,clique,miner,personal"	\
-	        --port $netport		            \
-	        --nousb			            \
                 --gcmode archive                    \
 	        --cache 512		            \
-	        --verbosity ${BFAVERBOSITY:-3}	    \
 	        ${flexargs}			    \
 	        --bootnodes "${bootnodes}"          &
             set +x
