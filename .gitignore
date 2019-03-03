@@ -1,7 +1,8 @@
 */lastseen
 */status
 cache
-*/cache
+*/*cache
 network*/node
 network*/bootnode
 network*/contracts/*
+network/*.pid

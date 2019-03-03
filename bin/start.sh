@@ -101,7 +101,13 @@ function startgeth
             echo '***'
             echo
             # (re)configure parameters (you never know if they changed)
-	    flexargs="$( getsyncmode ) --extradata $( extradata )"
+	    flexargs="$( getsyncmode )"
+	    xtra=$( extradata )
+	    if [ -n "$xtra" ]
+            then
+	        flexargs="${flexargs} --extradata $( extradata )"
+            fi
+	    unset xtra
             if [ "$netport" != 30303 ]
             then
                 flexargs="${flexargs} --net $netport"
