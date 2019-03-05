@@ -116,6 +116,28 @@ function    admin_bootnode
     fi
 }
 
+function    create_account
+{
+    num=$( ls -1 ${BFANODEDIR}/keystore/*--* 2>/dev/null | wc -l )
+    if [ $num -gt 0 ]
+    then
+        if [ $num -eq 1 ]
+        then
+            plural=""
+        else
+            plural="s"
+        fi
+        yesno n "You already have ${num} account${plural}. Do you wish to create an extra?"
+        unset plural num
+        if [ "$REPLY" = "n" ]
+        then
+            return
+        fi
+    fi
+    unset num
+    geth --cache 0 --datadir ${BFANODEDIR} --password /dev/null account new
+}
+
 case "$1" in
     bootnode)
         admin_bootnode
@@ -123,8 +145,11 @@ case "$1" in
     syncmode)
         admin_syncmode
         ;;
+    account)
+        create_account
+        ;;
     *)
-        echo Usage: `basename $0` "{bootnode|syncmode}"
+        echo Usage: `basename $0` "{bootnode|syncmode|account}"
         trap '' ERR
         exit 1
 esac
