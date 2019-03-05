@@ -167,15 +167,7 @@ function    editAccount( entry, pallet )
                 getlist();
             },
             function distFail(x) {
-                bfa.fatal(
-                    "Distribute returned errors in block# "
-                    + x.blockNumber
-                    + " using "
-                    + x.gasUsed
-                    + " gas."
-                );
-                console.log(x);
-                process.exit( 1 );
+                bfa.fatal( "Distribute returned errors: " + x );
             }
         );
         return;
