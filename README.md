@@ -80,12 +80,6 @@ Administra un *smart contract* de la Destilería ya desplegado. Va a mostrar
 las cuentas registradas y la cantidad de Ether configurada ("*allowance*") de
 cada una de ellas.
 
-## sealeradd.sh / sealerrem.sh
-
-Cuando un operador de un sellador vota para promover o remover un sellador, 
-este script hace la mayor parte. Toma un solo argumento, el número de la 
-cuenta del sellador por el cual se vota.
-
 ## unlock.js
 
 Debloqua las cuentas del sistema (vease tambien `monitor.js`). Si una cuenta
