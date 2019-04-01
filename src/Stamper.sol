@@ -46,8 +46,9 @@ contract Stamper {
     }
     
     // devuelve la cantidad de stamps que hay de este object
-    function getObjectCount( uint256 object ) public view returns (uint256) {
-    return hashobjects[object].length;
+    function getObjectCount( uint256 object ) public view returns (uint256) 
+    {
+        return hashobjects[object].length;
     }
 
     // devuelve la ubicacion en la stamplist de un stamp especifico de este object
@@ -57,8 +58,9 @@ contract Stamper {
     }
 
     // devuelve la cantidad de stamps que realizo este stamper
-    function getStamperCount( address stamper ) public view returns (uint256) {
-    return hashstampers[stamper].length;
+    function getStamperCount( address stamper ) public view returns (uint256) 
+    {
+        return hashstampers[stamper].length;
     }
 
     // devuelve la ubicacion en la sstamplist de un stamp especifico de este stamper
