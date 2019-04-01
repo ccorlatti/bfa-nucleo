@@ -64,7 +64,7 @@ contract Stamper {
     }
 
     // devuelve la ubicacion en la sstamplist de un stamp especifico de este stamper
-    function getObjectPos( address stamper, uint256 pos ) public view returns (uint256)
+    function getStamperPos( address stamper, uint256 pos ) public view returns (uint256)
     {
         return hashstampers[stamper][pos];
     }
