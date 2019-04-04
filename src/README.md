@@ -1,6 +1,6 @@
-# Stamper.sol 
+## Stamper.sol 
 
-Smart contract simple que puede utilizarse para una _timestamp authority_ o para cualquier caso en el que quiera registrarse cosas del tipo: 
+[Stamper.sol](stamper.sol) es un smart contract simple que puede utilizarse para una _timestamp authority_ o para cualquier caso en el que quiera registrarse cosas del tipo: 
 
 * qué, quién, cuándo
 * qué, dónde, cuándo
