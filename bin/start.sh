@@ -110,7 +110,7 @@ function startgeth
 	    unset xtra
             if [ "$netport" != 30303 ]
             then
-                flexargs="${flexargs} --net $netport"
+                flexargs="${flexargs} --port $netport"
             fi
             if [ "$rpcport" != 30303 ]
             then
