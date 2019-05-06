@@ -3,7 +3,7 @@
 ## Sitio web: https://www.bfa.ar/
 ## Repositorio: https://gitlab.bfa.ar/blockchain/nucleo.git
 
-Este repositorio instala contiene lo nececario para instalar un nodo BFA (nodo sellador, nodo gateway, nodo transaccional "etc", son casi iguales).
+Este repositorio contiene lo nececario para instalar un "nodo BFA" (nodo sellador, nodo gateway, nodo transaccional "etc", son casi iguales).
 
 Esta guía debería funcionar en Debian o sus derivados. Testeado en *Debian* y *Ubuntu server* sin la GUI instalada en ninguno de ellos.
 
