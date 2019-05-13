@@ -6,5 +6,6 @@ source ${BFAHOME}/bin/libbfa.sh || exit 1
 
 set -x
 cd ${BFAHOME}
+apt -y install libclass-accessor-perl
 git pull
 npm rebuild
