@@ -191,7 +191,7 @@ grep -q Ubuntu /etc/issue && apt-add-repository multiverse
 apt update
 # development tools
 aptinstall dirmngr apt-transport-https curl git curl build-essential sudo
-aptinstall jq libjson-perl libwww-perl
+aptinstall jq libjson-perl libwww-perl libclass-accessor-perl
 usersetup
 nodejsinstall
 web3install
