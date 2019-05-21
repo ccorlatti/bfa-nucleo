@@ -59,8 +59,7 @@ function bye( exitcode, msg )
 function unlockall()
 {
     var     wallets             =   new Array();
-    web3.eth.personal.bfalistWallets()
-    .then(
+    web3.bfa.personal.listWallets(
         function pushone(x)
         {
             var     failures    =   0;

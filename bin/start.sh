@@ -136,6 +136,7 @@ function startgeth
                 --gcmode archive                    \
 	        ${flexargs}			    \
                 --rpccorsdomain \*                  \
+		--allow-insecure-unlock     	    \
 	        --bootnodes "${bootnodes}"          &
             set +x
             echo $! > ${BFANODEDIR}/geth.pid
