@@ -154,10 +154,6 @@ function usersetup
 
 function userconfig
 {
-    if [ ! -e "${BFAHOME}/bin/env" ]
-    then
-        cp -p ${BFAHOME}/$envfile ${BFAHOME}/bin/env
-    fi
     if [ $( expand < .bashrc | grep -E "source ${BFAHOME}/bin/env" | wc -l ) -eq 0 ]
     then
         info "Adding to automatically source ${BFAHOME}/bin/env via .bashrc"
@@ -172,6 +168,10 @@ function userconfig
     else
         cd "$BFAHOME"
         git pull
+    fi
+    if [ ! -e "${BFAHOME}/bin/env" ]
+    then
+        cp -p ${BFAHOME}/$envfile ${BFAHOME}/bin/env
     fi
     PATH=${PATH}:${BFAHOME}/bin
 }
