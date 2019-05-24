@@ -167,7 +167,7 @@ function userconfig
     if [ $( expand < .bashrc | grep -E "source ${BFAHOME}/bin/env" | wc -l ) -eq 0 ]
     then
         info "Adding to automatically source ${BFAHOME}/bin/env via .bashrc"
-        echo "source ${BFAHOME}/bin/env" >> .bashrc
+        echo "test -r ${BFAHOME}/bin/env && source ${BFAHOME}/bin/env" >> .bashrc
     fi
     # cloning if not done already, or just update (pull)
     if [ ! -d "$BFAHOME" ]
