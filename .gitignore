@@ -2,6 +2,7 @@
 */status
 cache
 */*cache
+bin/env
 network/node
 network/bootnode
 network/contracts/*
