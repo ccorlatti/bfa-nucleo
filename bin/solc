@@ -1,0 +1,32 @@
+#!/bin/bash
+# (c) 20190524 NIC Argentina, GPLv2
+# Robert Martin-Legene <robert@nic.ar>
+
+# See if PATH is set up incorrectly (look for another install of this binary).
+
+set -x
+mypath=$( realpath $0 )
+myname=${mypath##*/}
+for p in ${PATH//:/ }
+do
+    checkfile=${p}/${myname}
+    if [ -x ${checkfile} ]
+    then
+        if [ $( realpath ${checkfile} ) = $mypath ]
+        then
+            continue
+        fi
+        # we found another one, yay!
+        exec ${checkfile} "$@"
+        exit 1
+    fi
+done
+
+# not found .. tell to install it.
+set +x
+exec >&2
+echo "***********************************"
+echo "solc no esta instalado."
+echo "Para instalarlo, usa installsolc.sh"
+echo "***********************************"
+exit 1
