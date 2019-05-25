@@ -199,10 +199,11 @@ function userconfig
 
 function cronit
 {
-    if [ $( ( crontab -u bfa -l 2>/dev/null || true ) | grep -E "${BFAHOME#~bfa}bin/cron.sh" | wc -l ) -eq 0 ]
+    ${BFAHOME#~bfa/}/bin/cron.sh
+    if [ $( ( crontab -u bfa -l 2>/dev/null || true ) | grep -E "${BFAHOME#~bfa/}/bin/cron.sh" | wc -l ) -eq 0 ]
     then
         info "Install crontab to start automatically upon reboot"
-        (( crontab -u bfa -l 2>/dev/null || true ) ; echo "@reboot ${BFAHOME#~bfa}bin/cron.sh" ) | crontab -u bfa -
+        (( crontab -u bfa -l 2>/dev/null || true ) ; echo "@reboot ${BFAHOME#~bfa/}/bin/cron.sh" ) | crontab -u bfa -
     fi
 }
 
