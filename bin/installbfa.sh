@@ -34,10 +34,10 @@ function runasownerof
     pushd $path > /dev/null
     if [ $( stat --format=%u . ) -ne $UID ]
     then
-        precmd="sudo --preserve-env=PATH --set-home -u $( stat --format=%U . )"
+        precmd="sudo --preserve-env --set-home -u $( stat --format=%U . )"
     fi
     unset path
-    ${precmd} "$@"
+    ${precmd} "PATH=${PATH}" "$@"
     rv=$?
     popd > /dev/null
     unset precmd
@@ -64,26 +64,8 @@ function nodejsinstall
     fi
     # nodejs also provides npm
     aptinstall nodejs
-    # init npm
-    test -r ~bfa/package.json ||
-        info "Initialising nodejs." &&
-        runasownerof ~bfa npm init -y
-    # nodejs package(s) that we need.
-    if ! runasownerof ~bfa npm ls require > /dev/null
-    then
-        info "Installing nodejs module: require"
-        runasownerof ~bfa npm install require
-    fi
-    if ! runasownerof ~bfa npm ls request > /dev/null
-    then
-        info "Installing nodejs module: request"
-        runasownerof ~bfa npm install request
-    fi
-    if ! runasownerof ~bfa npm ls web3 > /dev/null
-    then
-    	info "Installing nodejs module: web3 (will show many warnings)"
-    	runasownerof ~bfa npm install web3
-    fi
+    info "Installing nodejs modules (will show many warnings)"
+    runasownerof ${BFAHOME} npm install
 }
 
 function golanginstall

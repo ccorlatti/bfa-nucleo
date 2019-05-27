@@ -1,0 +1,16 @@
+{
+  "name": "bfa",
+  "version": "1.0.0",
+  "description": "Blockchain Federal Argentina",
+  "dependencies": {
+    "request": "^2.88.0",
+    "require": "^2.4.20",
+    "web3": "^1.0.0-beta.55"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://gitlab.bfa.ar/blockchain/nucleo.git"
+  },
+  "author": "Robert Martin-Legene",
+  "license": "GPL-2.0-only"
+}
