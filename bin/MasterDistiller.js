@@ -2,6 +2,7 @@
 
 "use strict"
 
+const   BigInteger  =   require('big-integer');
 const   Libbfa      =   require( process.env.BFAHOME + '/bin/libbfa.js');
 const   rl          =   require('readline').createInterface(
         { input: process.stdin, output: process.stdout }
@@ -192,9 +193,9 @@ function    editAccount( entry, pallet )
         (answer) => {
             if ( bfa.isNumeric(answer) )
             {
-                answer      *=  notation[1];
+                var     bi  =   BigInteger( answer ).multiply( notation[1] );
                 console.log("Sending update to the SC...");
-                Distillery.methods.setEtherAllowance(acct,answer)
+                Distillery.methods.setEtherAllowance(acct,web3.utils.toHex(bi))
                 .send( {"from": bfa.account } )
                 .then(
                     function(a){
