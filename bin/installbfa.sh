@@ -34,10 +34,10 @@ function runasownerof
     pushd $path > /dev/null
     if [ $( stat --format=%u . ) -ne $UID ]
     then
-        precmd="sudo --preserve-env --set-home -u $( stat --format=%U . )"
+        precmd="sudo --preserve-env --set-home -u $( stat --format=%U . ) PATH=${PATH}"
     fi
     unset path
-    ${precmd} "PATH=${PATH}" "$@"
+    ${precmd} "$@"
     rv=$?
     popd > /dev/null
     unset precmd
