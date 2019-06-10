@@ -124,12 +124,15 @@ function gethinstall
     if [ -d ${NEW}/go-ethereum ]
     then
     	info "Running git pull to ensure that the local go-ethereum repo is up-to-date."
+        runasownerof ${NEW}/go-ethereum git checkout master
         runasownerof ${NEW}/go-ethereum git pull
     else
     	info "Download geth source code."
         runasownerof ${NEW} git clone https://github.com/ethereum/go-ethereum
     fi
-    info "Compiling geth"
+    runasownerof ${NEW}/go-ethereum git checkout ${geth_tag}
+    chown -R bfa ${NEW}/go-ethereum
+    info "Compiling geth tagged as ${geth_tag}"
     runasownerof ${NEW}/go-ethereum make all
     HISBINDIR=$( echo ~bfa/bin )
     install --verbose --owner=bfa --group=bfa --directory ${HISBINDIR}
@@ -197,6 +200,7 @@ function userconfig
         cp -p ${BFAHOME}/$envfile ${BFAHOME}/bin/env
     fi
     PATH=${PATH}:${BFAHOME}/bin
+    source ${BFAHOME}/lib/versions
 }
 
 function cronit
