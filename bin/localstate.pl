@@ -148,6 +148,11 @@ sub     rpc
     return  $json->{'result'};
 }
 
+my	$netversion		=   rpc( $libbfa, 'net_version' );
+if ( $netversion )
+{
+	printf "Running on network number %s\n", $netversion;
+}
 ### syncing ?
 my      $syncing                =   rpc( $libbfa, 'eth_syncing' );
 if ( $syncing )
