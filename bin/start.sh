@@ -2,6 +2,7 @@
 
 if [ -z "${BFAHOME}" ]; then echo "\$BFAHOME not set. Did you source bfa/bin/env ?" >&2; exit 1; fi
 source ${BFAHOME}/bin/libbfa.sh || exit 1
+test -e ${BFAHOME}/bin/env || cp -p ${BFANETWORKDIR}/env bin/env
 
 enodeARIU="7ec4dd9d5e1a2b29d6b60aa9f95677c0c3a5f9306e73d65dd3bcbfda3737a8c509b02d1eab763ce39f18cfe96423df7ee544d6c36191ec17f59ade75bc99d358"
 bootARIUv4="enode://${enodeARIU}@[170.210.45.179]:30301"
