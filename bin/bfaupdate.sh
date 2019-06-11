@@ -37,7 +37,7 @@ then
     # To keep things neat, make sure we pull as the user owning the
     # directory.
     runasownerof ${BFAHOME} git pull
-    exec ./`basename $0` wealreadypulled
+    exec $0 wealreadypulled
 else
     runasownerof / apt -y install libclass-accessor-perl
     runasownerof ${BFAHOME} npm rebuild
