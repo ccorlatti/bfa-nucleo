@@ -37,15 +37,15 @@ Hay otros programas "interesantes" en los directorios `bin/` y `src/`,
 pero para los desarrolladores, el branch `dev` es más intersante y tambien el
 ([repositorio contrib](https://gitlab.bfa.ar/blockchain/contrib)).
 
+**Puede tardarse alrededor de una hora conectarse la primera vez. En el log no se ve nada. Hay que tener paciencia.**
+
 ### network_id
 
 Red de producción (network): 
 47525974938
 
-Red de pruebas (test2network)
+Red de pruebas (test2network):
 55555000000
-
-**Puede tardarse alrededor de una hora conectarse la primera vez. En el log no se ve nada. Hay que tener paciencia.**
 
 ## start.sh
 
