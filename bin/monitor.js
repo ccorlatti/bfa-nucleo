@@ -286,7 +286,7 @@ function    unlock()
                             function()
                             {
     	                        web3.bfa.miner.stop();
-    	                        web3.bfa.miner.start();
+    	                        mayseal();
                             }
                         )
                     }
