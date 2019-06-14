@@ -138,7 +138,7 @@ function startgeth
             ERRTEXT="geth"
             echo
             echo '***'
-            echo "*** loop #${loop_number}"
+            echo "*** loop #${loop_counter}"
             echo '***'
             echo
             # (re)configure parameters (you never know if they changed)
