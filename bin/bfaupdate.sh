@@ -59,4 +59,5 @@ else
     # make sure bfa is in group sudo
     id bfa | grep -q sudo || runasownerof / adduser bfa sudo
     runasownerof ${BFAHOME} npm rebuild
+    runasownerof ${BFAHOME} npm install
 fi
