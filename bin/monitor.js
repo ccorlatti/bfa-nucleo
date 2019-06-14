@@ -72,9 +72,6 @@ function    dnspeercachelookup()
                 web3.bfa.admin.addPeer( enode );
             }
         }
-        // Can we cleanup / commit suicide like this?
-        if ( this.readyState > 3 )
-            this                =   null;
     };
     // Robert runs a private little cheat registry on his private domain
     // for fast update times. Can easily be moved to a hints.bfa.ar zone
