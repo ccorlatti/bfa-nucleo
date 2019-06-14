@@ -55,9 +55,15 @@ then
     runasownerof ${BFAHOME} git pull
     exec $0 wealreadypulled
 else
-    aptinstall libclass-accessor-perl
     # make sure bfa is in group sudo
     id bfa | grep -q sudo || runasownerof / adduser bfa sudo
+    aptinstall libclass-accessor-perl
+    # rebuild installed modules
     runasownerof ${BFAHOME} npm rebuild
+    # install new ones (if any)
     runasownerof ${BFAHOME} npm install
+    # delete stale pid files
+    runasownerof ${BFAHOME} find ${BFAHOME} -name '*.pid' -delete
+    set +x
+    echo "*** Now would be a good time to restart the server."
 fi
