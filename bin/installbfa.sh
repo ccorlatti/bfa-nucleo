@@ -173,6 +173,8 @@ function usersetup
     then
         info "Adding required user \"bfa\""
         adduser --disabled-password --gecos 'Blockchain Federal Argentina' bfa
+        info "Adding user \"bfa\" to group \"sudo\""
+        adduser bfa sudo
     fi
     # If we're running inside a docker, this may already exist but
     # probably owned by root. Let's make sure things are proper.
