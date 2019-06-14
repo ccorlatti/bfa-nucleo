@@ -34,7 +34,7 @@ function startbootnode
             echo "A bootnode is already running."
             false
         ) || exit
-        echo ${BASHPID} > ${BFANODEDIR}/start-bootnode-loop.pid
+        echo ${BASHPID} > ${BFANETWORKDIR}/start-bootnode-loop.pid
         if [ -t 1 ]
         then
             echo Starting bootnode.
@@ -66,7 +66,7 @@ function startmonitor
             echo "A monitor is already running."
             false
         ) || exit
-        echo ${BASHPID} > ${BFANODEDIR}/start-monitor-loop.pid
+        echo ${BASHPID} > ${BFANETWORKDIR}/start-monitor-loop.pid
         (
             while :
             do
@@ -131,7 +131,7 @@ function startgeth
             echo "A geth is already running."
             false
         ) || exit 1
-        echo ${BASHPID} > ${BFANODEDIR}/start-geth-loop.pid
+        echo ${BASHPID} > ${BFANETWORKDIR}/start-geth-loop.pid
         if [ -t 1 ]
         then
             echo Starting geth
