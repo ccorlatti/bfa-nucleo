@@ -35,7 +35,6 @@ function aptinstall
     do
         dpkg --verify $pkg 2>/dev/null ||
         (
-            info "Installing $pkg"
             runasownerof / apt -y install $pkg
         )
     done
