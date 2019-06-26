@@ -61,7 +61,7 @@ function    dnspeercachelookup()
                 var     enode   =   json.Answer[i].data;
                 // strip quotes
                 if ( enode.substring(0,1) == '"' && enode.substring(enode.length-1) == '"' )
-                    enode       =   enode.substring(1,enode.length-2);
+                    enode       =   enode.substring(1,enode.length-1);
                 console.log(
                     "We have no peers, so will try to connect to "
                     + enode
