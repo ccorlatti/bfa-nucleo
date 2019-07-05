@@ -29,9 +29,17 @@ contract Majority {
 
     constructor( uint timeout ) public
     {
-        if ( timeout > 0 )
+        if ( timeout >= 3600 )
             votetimeout         =   timeout;
         council.push( address(msg.sender) );
+    }
+
+    function    setTimeout( uint timeout ) public
+    {
+        if ( ! isCouncil(msg.sender) )
+            revert("Only council members may use this function.");
+        if ( timeout >= 3600 )
+            votetimeout         =   timeout;
     }
 
     function    councilLength() public view returns (uint)
