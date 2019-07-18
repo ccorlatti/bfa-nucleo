@@ -12,3 +12,5 @@ test2network*/bootnode
 test2network*/contracts/*
 test2network/*.pid
 node_modules
+src/*/*.bin
+src/*/*.abi
