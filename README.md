@@ -16,6 +16,7 @@ Esta guía debería funcionar en Debian o sus derivados. Testeado en *Debian* y 
    - `git clone https://gitlab.bfa.ar/blockchain/nucleo.git bfa`
 3. Ejecutá el script de instalación. Esto cambiará algunas configuraciones en tu sistema. Si te preocupa (¿debería?), podés ejecutar este escript paso a paso manualmente.
    - como root: `bfa/bin/installbfa.sh`  
+   - te va a preguntar si queres conectarte a la red de `produccion` o de `prueba (test2)`  
    Van a aparecer varios **warnings** mientras se instala web3. Esto parece ser "normal". Ignorarlo no parece causar problemas.
 4. Cambiá al usuario `bfa`
    - como root: `su - bfa`
