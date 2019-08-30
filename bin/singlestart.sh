@@ -48,7 +48,7 @@ unset LOGDIR LOGPIPE PIDLIST
 
 echo "*** Setting up logging."
 # Clean up logging
-LOGDIR=$( mktemp --directory )
+LOGDIR=$( mktemp -d )
 trap "rm -f ${LOGDIR}" EXIT
 LOGPIPE=${LOGDIR}/logpipe
 mknod ${LOGPIPE} p

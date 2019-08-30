@@ -96,11 +96,16 @@ module.exports = class Libbfa
                 body:           body,
                 callback:       function RPCresponse( err, obj )
                 {
+               	    var		r;
+               	    var		e;
                     if ( err )
-                        throw new Error( err );
+                        e = err;
+   		    else
                     if ( obj.body.error && obj.body.error.code && obj.body.error.message )
-                        throw new Error( 'Error ' + obj.body.error.code + ": "+ obj.body.error.message );
-                    callback(obj.body.result);
+                    	e = 'Error ' + obj.body.error.code + ": "+ obj.body.error.message;
+                    else
+                    	r = obj.body.result;
+                    callback(e, r);
                 }
             });
         };
