@@ -2,6 +2,9 @@
 # 20190816 Robert Martin-Legene
 # GPL2-only
 
+# BFA tiene 3 bootnodes oficiales.
+# Para levantar un bootnode hay que poner la clave en
+# este archivo. Se genera la clave con: bootnode -genkey
 bootnodekeyfile=${BFANETWORKDIR}/bootnode/key
 
 # Bail out if anything fails.
