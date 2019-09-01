@@ -9,6 +9,7 @@ bootnodekeyfile=${BFANETWORKDIR}/bootnode/key
 
 # Bail out if anything fails.
 trap "exit 1" ERR
+trap "reaper" SIGINT
 unset LOGDIR LOGPIPE PIDIDX
 declare -A PIDIDX
 
@@ -90,7 +91,7 @@ monitor.js > ${LOGPIPE} 2>&1 &
 PIDIDX[$!]="monitor.js"
 
 max=-1
-while [ -n "${!PIDIDX[*]}" -a $max -eq 0 ]
+while [ -n "${!PIDIDX[*]}" -a $max -ne 0 ]
 do
     sleep 1
     max=$(( $max - 1 ))
