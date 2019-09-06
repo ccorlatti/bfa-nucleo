@@ -43,10 +43,20 @@ pero para los desarrolladores, el branch `dev` es más intersante y tambien el
 ### network_id
 
 Red de producción (network): 
-47525974938
+47525974938 (0xb10c4d39a)
 
 Red de pruebas (test2network):
-55555000000
+55555000000 (0xcef5606c0)
+
+### chainId
+
+Normalmente chainId es el mismo numero que network_id, pero no es necesario. En BFA son distintos.
+
+Red de producción (network): 
+200941592 (0xbfa2018)
+
+Red de pruebas (test2network):
+99118822 (0x5e86ee6)
 
 ## start.sh
 
