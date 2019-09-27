@@ -9,6 +9,7 @@ module.exports = class Libbfa
     constructor() {
         this.fs                         =   require('fs');
         this.Web3                       =   require('web3');
+        var     net                     =   require('net');
         //
         // BFAHOME
         if ( undefined == process.env.BFAHOME )
@@ -47,6 +48,8 @@ module.exports = class Libbfa
         //
         this.netport                    =   Number.parseInt( this.setfromfile( this.nodedir+'/netport', 30303 ));
         this.rpcport                    =   Number.parseInt( this.setfromfile( this.nodedir+'/rpcport',  8545 ));
+        //this.provider                 =   'http://127.0.0.1:' + this.rpcport; // old
+        this.provider                   =   new this.Web3.providers.IpcProvider(this.nodedir+'/geth.ipc', net)
         this.account                    =   process.env.BFAACCOUNT;
     }
 
@@ -78,8 +81,7 @@ module.exports = class Libbfa
 
     newweb3()
     {
-        var     provider        =   'http://127.0.0.1:' + this.rpcport;
-        var     w3              =   new this.Web3( provider );
+        var     w3              =   new this.Web3( this.provider );
         w3.rpcreq               =   function( opname, params, callback )
         {
             var     extra       =   params.join(',');
