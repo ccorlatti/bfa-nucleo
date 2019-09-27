@@ -88,7 +88,7 @@ PIDIDX[$!]="log.sh"
 exec > ${LOGPIPE} 2>&1
 
 echo "*** Starting geth."
-geth --config ${BFATOML} --gcmode archive --verbosity ${BFAVERBOSITY:-3} --allow-insecure-unlock &
+geth --config ${BFATOML} --gcmode archive --allow-insecure-unlock &
 PIDIDX[$!]="geth"
 
 # bootnode

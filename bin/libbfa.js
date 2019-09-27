@@ -46,11 +46,21 @@ module.exports = class Libbfa
             }
         }
         //
-        this.netport                    =   Number.parseInt( this.setfromfile( this.nodedir+'/netport', 30303 ));
-        this.rpcport                    =   Number.parseInt( this.setfromfile( this.nodedir+'/rpcport',  8545 ));
-        //this.provider                 =   'http://127.0.0.1:' + this.rpcport; // old
-        this.provider                   =   new this.Web3.providers.IpcProvider(this.nodedir+'/geth.ipc', net)
         this.account                    =   process.env.BFAACCOUNT;
+        this.netport                    =   30303;
+        this.rpcport                    =   8545;
+        this.sockettype                 =   'ipc';
+        this.socketurl                  =   'http://127.0.0.1:' + this.rpcport; // old
+        this.socketurl                  =   this.nodedir+'/geth.ipc'; // overwrite with newer ipc method
+        if ( this.sockettype == 'ipc' ) {
+            this.provider               =   new this.Web3.providers.IpcProvider( this.nodedir+'/geth.ipc', net );
+        } else if ( this.sockettype == 'ws' ) {
+            this.provider               =   new this.Web3.providers.WebsocketProvider( this.socketurl );
+        } else if ( this.sockettype == 'http') {
+            this.provider               =   new this.Web3.providers.HttpProvider( this.socketurl );
+        } else {
+            fatal("Unknown sockettype.");
+        }
     }
 
     contract(w3, name)
@@ -75,7 +85,7 @@ module.exports = class Libbfa
 
     fatal( txt )
     {
-        console.log( txt );
+        console.error( txt );
         process.exit( 1 );
     }
 
