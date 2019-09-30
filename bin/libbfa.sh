@@ -197,7 +197,7 @@ function bfainit
     then
         mkdir -p "${BFANODEDIR}"
         echo "Node is not initialised. Initialising with genesis."
-        geth --config "${BFANETWORKDIR}/config.toml" --cache 0 init "${BFANETWORKDIR}/genesis.json"
+        geth --config "${BFANETWORKDIR}/config.toml" --networkid ${BFANETWORKID} --cache 0 init "${BFANETWORKDIR}/genesis.json"
     fi
 }
 
