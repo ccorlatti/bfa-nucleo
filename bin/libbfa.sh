@@ -198,6 +198,6 @@ function bfainit
 
 if [ -z "$SOURCED_BFAINIT_SH" ]
 then
-    SOURCED_BFAINIT_SH=yes
+    export SOURCED_BFAINIT_SH=yes
     bfainit
 fi
