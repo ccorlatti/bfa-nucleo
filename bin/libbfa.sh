@@ -157,39 +157,49 @@ function contractSendTx
     echo    "contract.${func}.sendTransaction(${args} {from: eth.accounts[0], gas: 1000000} )"
 }
 
-###############
-#   bfainit   #
-test    -n "${BFAHOME}" -a  \
-        -d "${BFAHOME}"         ||
-    fatal   "\$BFAHOME in your environment must point to a directory."
-#
-# BFANETWORKID
-test    -n "${BFANETWORKID}"    ||  BFANETWORKID=47525974938
-#
-# BFANETWORKDIR
-test    -n "${BFANETWORKDIR}"   ||  BFANETWORKDIR="${BFAHOME}/network"
-mkdir   -p "${BFANETWORKDIR}"
-test    -d "${BFANETWORKDIR}"   ||  fatal "\$BFANETWORKDIR (\"${BFANETWORKDIR}\") not found."
-#
-# BFANODEDIR
-test    -n "$BFANODEDIR"        ||  BFANODEDIR="${BFANETWORKDIR}/node"
-if [ ! -d "${BFANODEDIR}" -o ! -d "${BFANODEDIR}/geth/chaindata" ]
-then
-    generate-genesis-block.sh
-fi
+function bfainit
+{
+    ###############
+    #   bfainit   #
+    test    -n "${BFAHOME}" -a  \
+            -d "${BFAHOME}"         ||
+        fatal   "\$BFAHOME in your environment must point to a directory."
+    #
+    # BFANETWORKID
+    test    -n "${BFANETWORKID}"    ||  BFANETWORKID=47525974938
+    #
+    # BFANETWORKDIR
+    test    -n "${BFANETWORKDIR}"   ||  BFANETWORKDIR="${BFAHOME}/network"
+    mkdir   -p "${BFANETWORKDIR}"
+    test    -d "${BFANETWORKDIR}"   ||  fatal "\$BFANETWORKDIR (\"${BFANETWORKDIR}\") not found."
+    #
+    # BFANODEDIR
+    test    -n "$BFANODEDIR"        ||  BFANODEDIR="${BFANETWORKDIR}/node"
+    if [ ! -d "${BFANODEDIR}" -o ! -d "${BFANODEDIR}/geth/chaindata" ]
+    then
+        generate-genesis-block.sh
+    fi
+    #
+    # Default to IPC connections, because we have more geth modules available.
+    true ${BFASOCKETTYPE:=ipc}
+    case "${BFASOCKETTYPE}" in
+        ipc)
+            true ${BFASOCKETURL:="ipc:${BFANODEDIR}/geth.ipc"}
+            ;;
+        http)
+            true ${BFASOCKETURL:="http://127.0.0.1:8545"}
+            ;;
+        ws)
+            true ${BFASOCKETURL:="ws://127.0.0.1:8546"}
+            ;;
+        *)
+            echo "Unknown socket type. Supported types are http, ws, ipc" >&2
+            exit 1
+    esac
+}
 
-true ${BFASOCKETTYPE:=ipc}
-case "${BFASOCKETTYPE}" in
-    ipc)
-        test ${BFASOCKETURL:="ipc:${BFANODEDIR}/geth.ipc"}
-        ;;
-    http)
-        test ${BFASOCKETURL:="http://127.0.0.1:8545"}
-        ;;
-    ws)
-        test ${BFASOCKETURL:="ws://127.0.0.1:8546"}
-        ;;
-    *)
-        echo "Unknown socket type. Supported types are http, ws, ipc" >&2
-        exit 1
-esac
+if [ -z "$SOURCED_BFAINIT_SH" ]
+then
+    SOURCED_BFAINIT_SH=yes
+    bfainit
+fi
