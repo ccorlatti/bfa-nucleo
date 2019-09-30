@@ -89,7 +89,7 @@ exec > ${LOGPIPE} 2>&1
 
 echo "*** Starting geth."
 # "NoPruning=true" means "--gcmode archive"
-geth --networkid ${BFANETWORKID} --config ${BFATOML} &
+geth --config ${BFATOML} &
 PIDIDX[$!]="geth"
 
 # bootnode
