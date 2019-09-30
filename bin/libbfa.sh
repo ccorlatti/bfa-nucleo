@@ -193,4 +193,3 @@ case "${BFASOCKETTYPE}" in
         echo "Unknown socket type. Supported types are http, ws, ipc" >&2
         exit 1
 esac
-BFASOCKET
