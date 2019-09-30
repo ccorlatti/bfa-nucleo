@@ -65,7 +65,6 @@ function    geth_exec
     geth_attach --exec "$1" </dev/null
 }
 
-rpc_counter=0
 function    geth_rpc
 {
     local   params= connectstring= cmd=$1
@@ -159,6 +158,7 @@ function contractSendTx
 
 function bfainit
 {
+    rpc_counter=0
     ###############
     #   bfainit   #
     test    -n "${BFAHOME}" -a  \
@@ -175,10 +175,6 @@ function bfainit
     #
     # BFANODEDIR
     test    -n "$BFANODEDIR"        ||  BFANODEDIR="${BFANETWORKDIR}/node"
-    if [ ! -d "${BFANODEDIR}" -o ! -d "${BFANODEDIR}/geth/chaindata" ]
-    then
-        generate-genesis-block.sh
-    fi
     #
     # Default to IPC connections, because we have more geth modules available.
     true ${BFASOCKETTYPE:=ipc}
@@ -196,6 +192,8 @@ function bfainit
             echo "Unknown socket type. Supported types are http, ws, ipc" >&2
             exit 1
     esac
+    #
+    generate-genesis-block.sh
 }
 
 if [ -z "$SOURCED_BFAINIT_SH" ]
