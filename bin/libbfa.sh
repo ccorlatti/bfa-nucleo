@@ -192,8 +192,13 @@ function bfainit
             echo "Unknown socket type. Supported types are http, ws, ipc" >&2
             exit 1
     esac
-    #
-    generate-genesis-block.sh
+    # Init the blockchain with the genesis block
+    if [ -d "${BFANODEDIR}/geth/chaindata" ]
+    then
+        mkdir -p "${BFANODEDIR}"
+        echo "Node is not initialised. Initialising with genesis."
+        geth --config "${BFANETWORKDIR}/config.toml" --cache 0 init "${BFANETWORKDIR}/genesis.json"
+    fi
 }
 
 if [ -z "$SOURCED_BFAINIT_SH" ]
