@@ -67,10 +67,10 @@ function    geth_exec
 
 function    geth_rpc
 {
-    local   cmd=$1
-    test    -n "$cmd"
-    local   params=
+    local   params= connectstring= cmd=$1
     shift
+    test    -n "$cmd"
+    rpc_counter=$(( $rpc_counter + 1 ))
     if [ $# -gt 0 ]
     then
         params=',"params":['
@@ -82,12 +82,18 @@ function    geth_rpc
         # Eat the last comma and add a ]
         params=${params/%,/]}
     fi
+    if [ "$BFASOCKETTYPE" = "ipc" ]
+    then
+        connectstring="--unix-socket ${BFASOCKETURL}"
+    else
+        connectstring="${BFASOCKETURL}"
+    fi
     local   json=$(
-        curl    \
-            -H 'Content-type: application/json'                                     \
-            -X POST                                                                 \
-            --data "{\"jsonrpc\":\"2.0\",\"method\":\"${cmd}\"${params},\"id\":1}"  \
-            http://127.0.0.1:$rpcport                                               \
+        curl                                        \
+            -H 'Content-type: application/json'     \
+            -X POST                                 \
+            --data "{\"jsonrpc\":\"2.0\",\"method\":\"${cmd}\"${params},\"id\":${rpc_counter}}"  \
+            ${connectstring}                        \
             2>/dev/null
         )
     test -n "$json"
@@ -104,34 +110,9 @@ function    create_account
     geth --cache 0 --datadir ${BFANODEDIR} --password /dev/null account new
 }
 
-function    extradata
-{
-    local acct=$(
-        ls -1d "${BFANODEDIR}"/keystore/*--* 2>/dev/null    |
-        head -1                                             |
-        sed 's/.*--//'
-    )
-    if [ -n "$acct" ]
-    then
-        # something uniqueish
-        ## find default interface
-        local def_if=$(
-            ( ip -4 route show ; ip -6 route show ) |
-            expand |
-            sed -ne '/^default /{s/  */ /g;s/^.* dev //;s/ .*//;p;q}'
-        )
-        local mymac=$(
-            ip link show ${def_if} |
-            sed -ne '/link\|ether/{s/^.*link.ether //;s/ .*//;s/://g;p;q}'
-        )
-        #
-        echo -n "${acct:0:19}.${mymac:0:12}"
-    fi
-}
-
 function	prereq
 {
-	err=0
+	local err=0
 	while [ -n "$1" ]
 	do
 		if !  which $1 > /dev/null
@@ -175,48 +156,53 @@ function contractSendTx
     echo    "contract.${func}.sendTransaction(${args} {from: eth.accounts[0], gas: 1000000} )"
 }
 
-###############
-#   bfainit   #
-test    -n "${BFAHOME}" -a  \
-        -d "${BFAHOME}"         ||
-    fatal   "\$BFAHOME in your environment must point to a directory."
-#
-# BFANETWORKID
-test    -n "${BFANETWORKID}"    ||  BFANETWORKID=47525974938
-#
-# BFANETWORKDIR
-test    -n "${BFANETWORKDIR}"   ||  BFANETWORKDIR="${BFAHOME}/network"
-mkdir   -p "${BFANETWORKDIR}"
-test    -d "${BFANETWORKDIR}"   ||  fatal "\$BFANETWORKDIR (\"${BFANETWORKDIR}\") not found."
-#
-# BFANODEDIR
-test    -n "$BFANODEDIR"        ||  BFANODEDIR="${BFANETWORKDIR}/node"
-if [ ! -d "${BFANODEDIR}" -o ! -d "${BFANODEDIR}/geth/chaindata" ]
+function bfainit
+{
+    rpc_counter=0
+    ###############
+    #   bfainit   #
+    test    -n "${BFAHOME}" -a  \
+            -d "${BFAHOME}"         ||
+        fatal   "\$BFAHOME in your environment must point to a directory."
+    #
+    # BFANETWORKID
+    test    -n "${BFANETWORKID}"    ||  BFANETWORKID=47525974938
+    #
+    # BFANETWORKDIR
+    test    -n "${BFANETWORKDIR}"   ||  BFANETWORKDIR="${BFAHOME}/network"
+    mkdir   -p "${BFANETWORKDIR}"
+    test    -d "${BFANETWORKDIR}"   ||  fatal "\$BFANETWORKDIR (\"${BFANETWORKDIR}\") not found."
+    #
+    # BFANODEDIR
+    test    -n "$BFANODEDIR"        ||  BFANODEDIR="${BFANETWORKDIR}/node"
+    #
+    # Default to IPC connections, because we have more geth modules available.
+    true ${BFASOCKETTYPE:=ipc}
+    case "${BFASOCKETTYPE}" in
+        ipc)
+            true ${BFASOCKETURL:="ipc:${BFANODEDIR}/geth.ipc"}
+            ;;
+        http)
+            true ${BFASOCKETURL:="http://127.0.0.1:8545"}
+            ;;
+        ws)
+            true ${BFASOCKETURL:="ws://127.0.0.1:8546"}
+            ;;
+        *)
+            echo "Unknown socket type. Supported types are http, ws, ipc" >&2
+            exit 1
+    esac
+    # Init the blockchain with the genesis block
+    if [ ! -d "${BFANODEDIR}/geth/chaindata" ]
+    then
+        mkdir -p "${BFANODEDIR}"
+        echo "Node is not initialised. Initialising with genesis."
+        geth --config "${BFANETWORKDIR}/config.toml" --cache 0 init "${BFANETWORKDIR}/genesis.json"
+    fi
+}
+
+if [ -z "$SOURCED_BFAINIT_SH" ]
 then
-    echo "Node is not initialised. Initialising with genesis."
-    geth --cache 0 --datadir "${BFANODEDIR}" init "${BFANETWORKDIR}/genesis.json"
-fi
-#
-# netport
-netport=30303
-if [ -r "${BFANODEDIR}/netport" ]
-then
-    netport=$(      cat ${BFANODEDIR}/netport )
-    test $? = 0
-fi
-if [ "$netport" != "30303" ]
-then
-    netportarg="--port ${netport}"
-fi
-#
-# rpcport
-rpcport=8545
-if [ -r "${BFANODEDIR}/rpcport" ]
-then
-    rpcport=$(      cat ${BFANODEDIR}/rpcport )
-    test $? = 0
-fi
-if [ "$rpcport" != "8545" ]
-then
-    rpcportarg="--rpcport ${rpcport}"
+    export SOURCED_BFAINIT_SH=yes
+    bfainit
 fi

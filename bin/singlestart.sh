@@ -88,7 +88,8 @@ PIDIDX[$!]="log.sh"
 exec > ${LOGPIPE} 2>&1
 
 echo "*** Starting geth."
-geth --config ${BFATOML} --gcmode archive --verbosity ${BFAVERBOSITY:-3} --allow-insecure-unlock &
+# "NoPruning=true" means "--gcmode archive"
+geth --config ${BFATOML} &
 PIDIDX[$!]="geth"
 
 # bootnode

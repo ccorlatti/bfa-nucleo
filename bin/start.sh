@@ -126,29 +126,12 @@ function geth_args
     # (re)configure parameters (you never know if they changed)
     flexargs="$( getsyncmode )"
     geth_capab
-    xtra=$( extradata )
-    if [ -n "$xtra" ]
-    then
-	flexargs="${flexargs} --extradata $( extradata )"
-    fi
-    unset xtra
     #
-    if [ "$netport" != 30303 ]
-    then
-        flexargs="${flexargs} --port $netport"
-    fi
-    if [ "$rpcport" != 30303 ]
-    then
-        flexargs="${flexargs} --rpcport $rpcport"
-    fi
-    if [ -n "$BFAVERBOSITY" -a "$BFAVERBOSITY" != 3 ]
-    then
-        flexargs="${flexargs} --verbosity ${BFAVERBOSITY:-3}"
-    fi
     # the basic modules
-    rpcapis="eth,net,web3,clique"
+    local rpcapis="eth,net,web3,clique"
     if [ -e "${BFANODEDIR}/opentx" ]
     then
+        local txhostnames dummy
         # If you want other hostnames, put them in this file (comma separated)
         read txhostnames dummy < ${BFANODEDIR}/opentx
         if [ "${txhostnames}" = "" ]

@@ -264,7 +264,7 @@ if ( $result )
     my      $i                  =   0;
     if ( scalar @$result )
     {
-        foreach my $account ( sort @$result )
+        foreach my $account ( @$result )
         {
             my      $maymine    =   '';
             $maymine            =   'sealer'
