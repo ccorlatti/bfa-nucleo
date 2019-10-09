@@ -192,7 +192,7 @@ module.exports = class Libbfa
                 peers:              function admin_peers( cb )
                                     {   w3.req( 'admin_peers',         [], cb ) },
                 addPeer:            function admin_addPeer( peer )
-                                    {   w3.req( 'admin_addPeer', [ "\""+peer+"\"" ], function(){} ) }
+                                    {   w3.req( 'admin_addPeer', [ peer ], function(){} ) }
             },
             personal:           {
                 listWallets:        function personal_listWallets( cb )
