@@ -152,7 +152,7 @@ module.exports = class Libbfa
                 // in a TCP stream .
                 // Writes out data and closes our end of the connection. 
                 // Geth will reply and then close it's end.
-                socket.end( w3.jsonify(opname,params).valueOf() );
+                socket.end( JSON.stringify( w3.jsonify(opname,params).valueOf()));
             });
             socket.on("data", (d) => {
                 try {
@@ -170,6 +170,10 @@ module.exports = class Libbfa
                 err = e;
             });
             socket.on("close", () => {
+                if ( result.error && result.error.code && result.error.message )
+                    err = 'Error ' + result.error.code + ": "+ result.error.message;
+                else
+                    result = result.result;
                 callback( err, result );
             });
         }
