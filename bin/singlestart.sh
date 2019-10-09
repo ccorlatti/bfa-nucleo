@@ -13,6 +13,7 @@ trap "exit 1" ERR
 trap "reaper" SIGINT SIGCHLD
 unset LOGDIR LOGPIPE PIDIDX
 declare -A PIDIDX
+trap "killallprocs" SIGTERM
 
 function reaper()
 {
@@ -38,6 +39,15 @@ function reaper()
         fi
     done
     max=30
+}
+
+function killallprocs()
+{
+    if [ ${#PIDIDX[*]} -gt 0 ]
+    then
+        echo "*** Killing all remaining processes: ${PIDIDX[*]} (${!PIDIDX[*]})."
+        kill -KILL ${!PIDIDX[*]} 2>/dev/null || true
+    fi
 }
 
 # You can start as:
@@ -111,8 +121,4 @@ do
     sleep 1
     max=$(( $max - 1 ))
 done
-if [ ${#PIDIDX[*]} -gt 0 ]
-then
-    echo "*** Killing all remaining processes: ${PIDIDX[*]} (${!PIDIDX[*]})."
-    kill -KILL ${!PIDIDX[*]} 2>/dev/null || true
-fi
+killallprocs
