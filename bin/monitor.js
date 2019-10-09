@@ -318,7 +318,8 @@ function    timer()
             netid = x;
         } )
 	.catch( err => {
-            console.log("monitor.js non-fatal: "+err)
+            console.error(web3);
+            console.error("monitor.js non-fatal: "+err)
         });
         return;
     }
