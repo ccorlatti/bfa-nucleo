@@ -6,7 +6,7 @@ NODEJSPGP=0x68576280
 # for building, which we hope has more space.
 NEW=/home/root/new
 
-trap 'exit 1' ERR
+trap 'echo "The installation failed." >&2 ; exit 1' ERR
 set -o errtrace
 # Be verbose
 set -e
@@ -142,14 +142,13 @@ function gethinstall
 function initgenesis
 {
     (
-        test -z "${BFAHOME}"
         source ${BFAHOME}/bin/env
         BFANETWORKDIR=${BFANETWORKDIR:-${BFAHOME}/network}
         BFANODEDIR=${BFANODEDIR:-${BFANETWORKDIR}/node}
         if [ ! -d "${BFANODEDIR}" -o ! -d "${BFANODEDIR}/geth/chaindata" ]
         then 
             info "Node is not initialised. Initialising with genesis."
-            geth --cache 0 --datadir "${BFANODEDIR}" init "${BFANETWORKDIR}/genesis.json"
+            geth --network ${BFANETWORKID} --cache 0 --datadir "${BFANODEDIR}" init "${BFANETWORKDIR}/genesis.json"
         fi
     )
 }
