@@ -149,6 +149,7 @@ function initgenesis
         then 
             info "Node is not initialised. Initialising with genesis."
             geth --networkid ${BFANETWORKID} --cache 0 --datadir "${BFANODEDIR}" init "${BFANETWORKDIR}/genesis.json"
+            chown -R bfa:bfa ~bfa
         fi
     )
 }
