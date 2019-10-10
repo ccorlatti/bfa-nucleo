@@ -13,6 +13,7 @@ trap "exit 1" ERR
 trap "reaper" SIGINT SIGCHLD
 unset LOGDIR LOGPIPE PIDIDX
 declare -A PIDIDX
+trap "killallprocs" SIGTERM
 
 function reaper()
 {
@@ -40,17 +41,21 @@ function reaper()
     max=30
 }
 
-if [ "$VIRTUALIZATION" = "DOCKER" ]
-then
-    echo "Some log info can be seen with: docker logs bfanode"
-fi
+function killallprocs()
+{
+    if [ ${#PIDIDX[*]} -gt 0 ]
+    then
+        echo "*** Killing all remaining processes: ${PIDIDX[*]} (${!PIDIDX[*]})."
+        kill -KILL ${!PIDIDX[*]} 2>/dev/null || true
+    fi
+}
 
 # You can start as:
 # BFAHOME=/home/bfa/bfa singlestart.sh
 # singlestart.sh /home/bfa/bfa
 if [ -z "${BFAHOME}" -a -n "$1" -a -f "$1" ]
 then
-    BFAHOME="$1"
+    export BFAHOME="$1"
 fi
 if [ -z "${BFAHOME}" ]; then echo "\$BFAHOME not set. Did you source `dirname $0`/env ?" >&2; exit 1; fi
 #
@@ -70,22 +75,26 @@ else
 fi
 source ${BFAHOME}/bin/libbfa.sh
 
-echo "Logging mostly everything to ${BFANODEDIR}/log"
-echo "Consider running: tail -n 1000 -F ${BFANODEDIR}/log"
 if [ "$VIRTUALIZATION" = "DOCKER" ]
 then
-    echo "or: docker exec -i bfanode bfalog.sh"
-fi
+    echo "See log info with \"docker logs\""
+else
+    echo "Logging mostly everything to ${BFANODEDIR}/log"
+    echo "Consider running: tail -n 1000 -F ${BFANODEDIR}/log"
+    echo "or: bfalog.sh"
 
-echo "*** Setting up logging."
-# Clean up logging
-LOGDIR=$( mktemp -d )
-trap "rm -rf ${LOGDIR}" EXIT
-LOGPIPE=${LOGDIR}/logpipe
-mknod ${LOGPIPE} p
-${BFAHOME}/bin/log.sh ${BFANODEDIR}/log < ${LOGPIPE} &
-PIDIDX[$!]="log.sh"
-exec > ${LOGPIPE} 2>&1
+    # Docker has it's own logging facility, so we will not use our own
+    # logging functionality if we're in docker.
+    echo "*** Setting up logging."
+    # Clean up logging
+    LOGDIR=$( mktemp -d )
+    trap "rm -rf ${LOGDIR}" EXIT
+    LOGPIPE=${LOGDIR}/logpipe
+    mknod ${LOGPIPE} p
+    ${BFAHOME}/bin/log.sh ${BFANODEDIR}/log < ${LOGPIPE} &
+    PIDIDX[$!]="log.sh"
+    exec > ${LOGPIPE} 2>&1
+fi
 
 echo "*** Starting geth."
 # "NoPruning=true" means "--gcmode archive"
@@ -112,8 +121,4 @@ do
     sleep 1
     max=$(( $max - 1 ))
 done
-if [ ${#PIDIDX[*]} -gt 0 ]
-then
-    echo "*** Killing all remaining processes: ${PIDIDX[*]} (${!PIDIDX[*]})."
-    kill -KILL ${!PIDIDX[*]} 2>/dev/null || true
-fi
+killallprocs
