@@ -51,6 +51,7 @@ then
     #
     # To keep things neat, make sure we pull as the user owning the
     # directory.
+    chown -R bfa:bfa ${BFAHOME}
     runasownerof ${BFAHOME} git pull
     exec $0 wealreadypulled
 else
