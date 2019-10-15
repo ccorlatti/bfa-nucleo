@@ -1,4 +1,5 @@
 [Eth]
+NetworkId = 47525974938
 SyncMode = "full"
 NoPruning = true
 NoPrefetch = false
