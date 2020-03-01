@@ -64,7 +64,7 @@ function unlockall()
         {
             if ( err )
                 bye( 1, err );
-            if ( x == undefed )
+            if ( x == undefined )
                 bye( 1, "wallets not defined" );
             var     failures    =   0;
             var     promises    =   new Array();
