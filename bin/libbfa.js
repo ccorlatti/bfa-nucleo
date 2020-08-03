@@ -167,13 +167,16 @@ module.exports = class Libbfa
             });
             socket.on("error", (e) => {
                 console.error(e);
-                err = e;
+                err             =   e;
             });
             socket.on("close", () => {
-                if ( result.error && result.error.code && result.error.message )
-                    err = 'Error ' + result.error.code + ": "+ result.error.message;
+                if ( result === undefined )
+                    err         =   'Error undefined (close)'
                 else
-                    result = result.result;
+                if ( result.error && result.error.code && result.error.message )
+                    err         =   'Error ' + result.error.code + ": "+ result.error.message;
+                else
+                    result      =   result.result;
                 callback( err, result );
             });
         }

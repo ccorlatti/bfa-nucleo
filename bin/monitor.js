@@ -318,7 +318,7 @@ function    timer()
             netid = x;
         } )
 	.catch( err => {
-            console.error("monitor.js non-fatal: "+err)
+            console.log( "monitor.js waiting for geth to open socket." );
         });
         return;
     }
