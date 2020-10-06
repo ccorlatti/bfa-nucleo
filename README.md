@@ -20,8 +20,8 @@ Esta guía debería funcionar en Debian o sus derivados. Testeado en *Debian* y 
    Van a aparecer varios **warnings** mientras se instala web3. Esto parece ser "normal". Ignorarlo no parece causar problemas.
 4. Cambiá al usuario `bfa`
    - como root: `su - bfa`
-5. Crea una cuenta (solamente nodos selladores y nodos transaccionales necesitan una cuenta)
-   - como bfa: `admin.sh account`
+5. <del>Crea una cuenta (solamente los 20-30 nodos selladores necesitan una cuenta)
+   - como bfa: `admin.sh account`</del>
 6. Comenzá la sincronización. **Esto puede llevar un rato largo** (este script se ejecuta automáticamente cuando se reinicia el sistema).
    - como bfa: `start.sh`
 7. `localstate.pl` muestra el estado actual del nodo.
