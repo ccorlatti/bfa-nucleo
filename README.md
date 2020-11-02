@@ -20,8 +20,8 @@ Esta guía debería funcionar en Debian o sus derivados. Testeado en *Debian* y 
    Van a aparecer varios **warnings** mientras se instala web3. Esto parece ser "normal". Ignorarlo no parece causar problemas.
 4. Cambiá al usuario `bfa`
    - como root: `su - bfa`
-5. <del>Crea una cuenta (solamente los 20-30 nodos selladores necesitan una cuenta)
-   - como bfa: `admin.sh account`</del>
+5. <del>Crea una cuenta</del> // solamente los 20-30 nodos selladores necesitan una cuenta en el nodo
+   - <del>como bfa: `admin.sh account`</del>
 6. Comenzá la sincronización. **Esto puede llevar un rato largo** (este script se ejecuta automáticamente cuando se reinicia el sistema).
    - como bfa: `start.sh`
 7. `localstate.pl` muestra el estado actual del nodo.
@@ -42,15 +42,18 @@ pero para los desarrolladores, el branch `dev` es más intersante y tambien el
 
 ### network_id
 
-Red de producción (network): 
+Se puede consultar el ID de la red con el comando RPC `net.getVersion` o/y `net.version`.
+
+Red de producción (nombre: network): 
 47525974938 (0xb10c4d39a)
 
-Red de pruebas (test2network):
+Red de pruebas (nombre: test2network):
 55555000000 (0xcef5606c0)
 
 ### chainId
 
 Normalmente chainId es el mismo numero que network_id, pero no es necesario. En BFA son distintos.
+Se puede consultar el chainId con el comando RPC `eth.chainId`.
 
 Red de producción (network): 
 200941592 (0xbfa2018)
