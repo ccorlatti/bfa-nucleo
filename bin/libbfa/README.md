@@ -126,3 +126,10 @@ print(majorcontr.functions.councilLength.call())
 # Fix
 print(majorcontr.functions.councilLength().call())
 ```
+
+<a name="argument-after-asterisk-must-be-an-iterable-not-nonetype"></a>
+gas required exceeds allowance
+```python
+# Error text: ValueError: {'code': -32000, 'message': 'gas required exceeds allowance (8000000)'}
+```
+Tu transacción va a fallar.
