@@ -333,6 +333,7 @@ class CompiledContract:
         self.writetextfile()
 
     def readtextfile(self):
+        output = None
         for filename in ( '{}.compiled.json'.format(self.name), self.name ):
             if os.path.exists( filename ):
                 with open(filename, 'rt', encoding='utf-8') as infile:
@@ -340,7 +341,7 @@ class CompiledContract:
                     break
         if output is None:
             print("File not found.", file=sys.stderr)
-            raise FileNotFound
+            raise FileNotFoundError
         if len(output) < 2:
             print("The JSON file is too small ({} bytes read from {}).".format(len(output), filename), file=sys.stderr)
             raise NameError
