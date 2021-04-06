@@ -167,17 +167,20 @@ function bfainit
     #
     # BFANETWORKID
     test    -n "${BFANETWORKID}"    ||  BFANETWORKID=47525974938
+    export BFANETWORKID
     #
     # BFANETWORKDIR
     test    -n "${BFANETWORKDIR}"   ||  BFANETWORKDIR="${BFAHOME}/network"
     mkdir   -p "${BFANETWORKDIR}"
     test    -d "${BFANETWORKDIR}"   ||  fatal "\$BFANETWORKDIR (\"${BFANETWORKDIR}\") not found."
+    export BFANETWORKDIR
     #
     # BFANODEDIR
     test    -n "$BFANODEDIR"        ||  BFANODEDIR="${BFANETWORKDIR}/node"
+    export BFANODEDIR
     #
     # Default to IPC connections, because we have more geth modules available.
-    true ${BFASOCKETTYPE:=ipc}
+    export ${BFASOCKETTYPE:=ipc}
     case "${BFASOCKETTYPE}" in
         ipc)
             true ${BFASOCKETURL:="ipc:${BFANODEDIR}/geth.ipc"}
