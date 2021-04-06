@@ -174,7 +174,7 @@ my  $s      =   IO::Socket::INET->new(
 if ( defined $s )
 {
     $s->recv(my $data, 8);
-    my  $i      =   unpack('N', $data);
+    my  $i      =   unpack('N', $data) || 0;
     if ( $i > 0 )
     {
         # rfc868 offset (seconds from 1900-01-01 to 1970-01-01)
