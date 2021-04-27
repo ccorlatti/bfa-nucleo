@@ -62,14 +62,14 @@ function startmonitor
         return
     fi
     local   ERRTEXT="monitor section failed"
-    local   pidfile=${BFANETWORKDIR}/monitor.pid
+    local   pidfile=${BFANODEDIR}/monitor.pid
     (
         flock --nonblock --exclusive 9 || (
             echo "A monitor is already running."
             false
         ) || exit
         (
-            echo ${BASHPID} > ${BFANETWORKDIR}/start-monitor-loop.pid
+            echo ${BASHPID} > ${BFANODEDIR}/start-monitor-loop.pid
             while :
             do
                 monitor.js &
@@ -155,7 +155,7 @@ function startgeth
 {
     # Start the node.
     local   ERRTEXT="geth section failed"
-    local   pidfile=${BFANETWORKDIR}/geth.pid
+    local   pidfile=${BFANODEDIR}/geth.pid
     which geth >/dev/null 2>&1        || return 0
     #
     (
@@ -167,11 +167,17 @@ function startgeth
         then
             echo Starting geth
             echo Logging everything to ${BFANODEDIR}/log
-            echo Consider running: bfalog.sh
+            if [ "$VIRTUALIZATION" = "DOCKER" ]
+            then
+                echo Consider running: docker logs --tail 100 -f '<containername>'
+            else
+                echo Consider running: bfa tail
+            fi
         fi
         loop_counter=0
         (
-            echo ${BASHPID} > ${BFANETWORKDIR}/start-geth-loop.pid
+            echo ${BASHPID} > ${BFANODEDIR}/start-geth-loop.pid
+            echo "*** Loop counter starting at $(( loop_counter + 1 ))"
             while :
             do
                 loop_counter=$(( ${loop_counter} + 1 ))
@@ -183,14 +189,7 @@ function startgeth
                 echo
                 geth_args
                 set -x
-                geth			            \
-	            --datadir ${BFANODEDIR}	            \
-	            --networkid ${BFANETWORKID}         \
-	            --rpc			            \
-                    --gcmode archive                    \
-	            ${flexargs}			    \
-                    --rpccorsdomain \*                  \
-	            --bootnodes "${bootnodes}"          &
+                geth --config "${BFANETWORKDIR}/config.localhost+full+archive" &
                 set +x
                 echo $! > $pidfile
                 rv=0

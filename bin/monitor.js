@@ -154,7 +154,7 @@ function gotAdminPeers( err, nodelist )
     writeStatus( nowpeers );
     writePeersCache( newoutpeers.concat(peerscache) );
     // Try to connect to a random node if we have very few peers
-    if ( nowpeers.length < 5 )
+    if ( nowpeers.length < 1 )
     {
         var     candidate       =   [];
         // find candidate nodes which we can connect to
