@@ -321,7 +321,8 @@ function    timer()
             netid = x;
         } )
 	.catch( err => {
-            console.log( "monitor.js waiting for geth to open socket." );
+            console.log( "monitor.js unable to connect to geth." );
+            process.exit(1);
         });
         return;
     }
