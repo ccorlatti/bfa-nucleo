@@ -6,6 +6,7 @@ if [ -z "${BFAHOME}" ]; then echo "\$BFAHOME not set. Did you source bfa/bin/env
 source "${BFAHOME}/bin/libbfa.sh" || exit 1
 
 declare -A commands help
+TOMLCONFIGFILE="${BFANETWORKDIR}/config.full+archive+nohttp"
 
 function    register_subcommand
 {
@@ -73,7 +74,7 @@ function    psprocs
     if [ -z "$pids" ]
     then
         echo "There are no processes of interest." >&2
-        exit 1
+        return 1
     fi
     # shellcheck disable=SC2086
     ps -p ${pids// /,}
@@ -86,7 +87,7 @@ function    topprocs
     if [ -z "$pids" ]
     then
         echo "There are no processes of interest." >&2
-        exit 1
+        return 1
     fi
     # shellcheck disable=SC2086
     local args pid
@@ -117,7 +118,7 @@ function    sendsig
     kill "$signal" $pids || true
 }
 
-register_subcommand 'kill' 'killbfastuff' 'Kill BFA background processes (no questions asked).'
+register_subcommand 'kill' 'killbfastuff' 'Hard kill BFA background processes (BAD IDEA! Use stop instead).'
 function    killbfastuff
 {
     local pids
@@ -125,7 +126,7 @@ function    killbfastuff
     if [ -z "$pids" ]
     then
         echo "Nothing to send signals to." >&2
-        exit 2
+        return 2
     fi
     sendsig -KILL "$pids"
 }
@@ -139,7 +140,7 @@ function    graceful
     if [ -z "$pids" ]
     then
         echo "Nothing to send signals to." >&2
-        return
+        return 1
     fi
     sendsig -TERM "$pids"
     sleep 1
@@ -162,7 +163,7 @@ function    graceful
 register_subcommand 'initdb' 'initdb' 'Stop geth and reset the node to block zero (genesis).'
 function    initdb
 {
-    killbfastuff
+    killbfastuff || true
     yes | geth --cache 0 --datadir "${BFANODEDIR}" removedb
     geth --networkid "${BFANETWORKID}" --cache 0 --datadir "${BFANODEDIR}" init "${BFANETWORKDIR}/genesis.json"
 }
@@ -172,7 +173,7 @@ function    exportdb
 {
     local million maxblocks blockstart toblock filename
     million=1000000
-    graceful
+    graceful || true
     maxblocks=$(bfageth --exec 'eth.blockNumber' console 2> /dev/null)
     # 0 is genesis.. shouldn't dump that
     blockstart=1
@@ -197,30 +198,27 @@ function    importdb
     local dumpurl million blockstart continue_at haveblocks theirsize oursize
     dumpurl="https://s3.wasabisys.com/bfa/blockdumps"
     million=1000000
-    graceful
+    graceful || true
     haveblocks=$(bfageth --exec 'eth.blockNumber' console 2> /dev/null)
     blockstart=$((haveblocks/million*million+1))
     while :
     do
         printf -v filename 'bfa2018.blocks.%09d-%09d.export.gz' "$blockstart" "$((blockstart + million - 1))"
 	blockstart=$((blockstart + million))
-        read -r theirsize < <( curl --head "${dumpurl}/${filename}" 2>/dev/null | grep -i '^Content-Length: ' | head -1 )
+	theirsize=$(curl --head "${dumpurl}/${filename}" 2>/dev/null | grep -i '^Content-Length: ' | head -1)
         if [ -z "$theirsize" ]
         then
             break
-        else
-            theirsize="${theirsize//*: }"
-            # remove trailing newline
-            theirsize="${theirsize%$'\r'}"
         fi
+        theirsize="${theirsize//*: }"
+        # remove trailing newline
+        theirsize="${theirsize%$'\r'}"
         #
+	unset oursize continue_at
         if [ -r "$filename" ]
         then
             oursize=$(stat -c %s "$filename")
             continue_at="--continue-at $oursize"
-        else
-            oursize=0
-            continue_at=
         fi
         if [ "${oursize:-0}" -lt "$theirsize" ]
         then
@@ -231,77 +229,6 @@ function    importdb
         bfageth import <(gzip -dc "$filename")
         rm -f "$filename"
     done
-}
-
-register_subcommand 'syncmode' 'admin_syncmode' 'Set initial synchronization mode.'
-function    admin_syncmode
-{
-    echo "Synchronization modes can only be set for the initial "
-    echo "synchronization. Later follow-up block synchronization "
-    echo "operations will always be \"full\" and can not be changed."
-    echo "Available synchronization modes:"
-    echo "  full : verify all blocks and all transactions (most secure)"
-    echo "  fast : verify all blocks but not all transactions (faster than full, but less certain)"
-    echo "  light: Makes this node into a light node which downloads almost"
-    echo "         nothing, but relies on fast and full nodes in the network"
-    echo "         to answer it's requests. This is the fastest and uses least"
-    echo "         local resources, but outsources all trust to another node."
-    echo "         Possibly still an untested-by-BFA feature."
-    echo "Default mode is fast, because for many, it is a healthy compromise"
-    echo "between speed and paranoia. You can change the setting, according to"
-    echo "your needs."
-
-    mode=$(cat "${BFANODEDIR}/syncmode" 2>/dev/null || true)
-    mode=${mode:-fast}
-    echo "Your current mode is set to ${mode}"
-    killed=0
-    orgmode=$mode
-    mode=
-
-    echo
-    while [ -z "${mode}" ]
-    do
-        read -rp "Which mode do you wish? : " mode
-        modefilter "$mode"
-        if [[ "$mode" =~ ^full$|^fast$|^light$ ]]
-        then
-            :
-        else
-            echo "Unsupported synchronization mode." >&2
-            exit 1
-        fi
-    done
-    echo "Remembering your choice."
-    echo "$mode" > "${BFANODEDIR}/syncmode"
-    if [ "$orgmode" = "fast" ] && [ "$mode" = "full" ]
-    then
-        echo "You increased your paranoia level. The proper thing to do now,"
-        echo "would be to delete your version of what you synchronized with"
-        echo "fast mode, and revalidate everything in the entire blockchain."
-        echo "This probably takes quite a long time and also requires downloading"
-        echo "all blocks from the entire blockchain again."
-        yesno n "Do you wish to delete all downloaded blocks and resynchronize?"
-        if [ "$REPLY" = "y" ]
-        then
-            if [ -r "${BFANODEDIR}/geth.pid" ]
-            then
-                pid=$(< "${BFANODEDIR}/geth.pid")
-                kill -0 "$pid" 2>/dev/null &&
-                    echo "Killing running geth." &&
-                    killed=1
-                while ! kill "$pid" 2>/dev/null
-                do
-                    sleep 1
-                done
-            fi
-	    initdb
-            test "$killed" -eq 1 &&
-                echo &&
-                echo "The startup.sh should restart your geth shortly."
-        fi
-    else
-        echo "No further action taken."
-    fi
 }
 
 register_subcommand 'bootnode' 'admin_bootnode' 'Enable/disable the local bootnode.'
@@ -396,7 +323,10 @@ function    bfageth
         echo "You should not run this command without any arguments. Start the background processes with start.sh instead." >&2
         exit 1
     fi
-    geth --config "${BFANETWORKDIR}/config.localhost+full+archive" "$@"
+    local DATACFG
+    # Strange how it seems to ignore this variable from the config file
+    DATACFG=$(sed --regexp-extended -ne '/^\[Node\]$/,/^$/{/^DataDir *=/{s/^.*= *"(..*)"$/--datadir \1/;p}}' "${TOMLCONFIGFILE}")
+    geth --config "${TOMLCONFIGFILE}" $DATACFG "$@"
 }
 
 function    bfaadmin
@@ -405,14 +335,11 @@ function    bfaadmin
         'bootnode')
             admin_bootnode
             ;;
-        'syncmode')
-            admin_syncmode
-            ;;
         'account')
             create_account
             ;;
         *)
-            echo "Usage: $(basename "$0") {bootnode|syncmode|account}"
+            echo "Usage: $(basename "$0") {bootnode|account}"
             trap '' ERR
             exit 1
     esac
