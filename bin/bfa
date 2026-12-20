@@ -6,7 +6,7 @@ if [ -z "${BFAHOME}" ]; then echo "\$BFAHOME not set. Did you source bfa/bin/env
 source "${BFAHOME}/bin/libbfa.sh" || exit 1
 
 declare -A commands help
-TOMLCONFIGFILE="${BFANETWORKDIR}/config.full+archive+nohttp"
+TOMLCONFIGFILE="${BFANETWORKDIR}/config.localhost+full+archive"
 
 function    register_subcommand
 {

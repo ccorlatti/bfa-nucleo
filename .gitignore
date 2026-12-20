@@ -14,3 +14,4 @@ bin/venv
 src/*/*.bin
 src/*/*.abi
 __pycache__
+*/config.localhost+*

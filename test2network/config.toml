@@ -47,16 +47,10 @@ Lifetime = 10800000000000
 Blocks = 20
 Percentile = 60
 
-[Shh]
-MaxMessageSize = 1048576
-MinimumAcceptedPOW = 2e-01
-RestrictConnectionBetweenLightClients = true
-
 [Node]
 DataDir = "/home/bfa/bfa/test2network/node"
 HTTPHost = "0.0.0.0"
 HTTPCors = ["*"]
-omitempty = ""
 IPCPath = "geth.ipc"
 HTTPPort = 8545
 HTTPVirtualHosts = ["*"]
@@ -64,8 +58,6 @@ HTTPModules = ["net", "web3", "eth", "clique"]
 WSHost = "0.0.0.0"
 WSPort = 8546
 WSModules = ["net", "web3", "eth", "clique"]
-GraphQLPort = 8547
-GraphQLVirtualHosts = ["localhost"]
 
 [Node.P2P]
 MaxPeers = 50
@@ -81,8 +73,3 @@ EnableMsgEvents = false
 ReadTimeout = 30000000000
 WriteTimeout = 30000000000
 IdleTimeout = 120000000000
-
-[Dashboard]
-Host = "localhost"
-Port = 8080
-Refresh = 5000000000

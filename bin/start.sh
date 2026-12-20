@@ -15,6 +15,10 @@ enodeDGSI="ddbf37799e8d33b0c42dddbda713037b17d14696b29ecf424ca3d57bb47db78a46750
 bootDGSIv4="enode://${enodeDGSI}@[200.108.146.100]:30301"
 bootnodes="${bootARIUv6},${bootARIUv4},${bootUNCv4},${bootDGSIv4}"
 
+gethconfig="${BFANETWORKDIR}/config.localhost+full+archive"
+test -r "${gethconfig}" ||
+    fatal "Missing ${gethconfig}. You can create it by copying ${BFANETWORKDIR}/config.toml"
+
 function getsyncmode
 {
     local syncmode=$( cat "${BFANODEDIR}/syncmode" 2>/dev/null || true )
@@ -189,7 +193,7 @@ function startgeth
                 echo
                 geth_args
                 set -x
-                geth --config "${BFANETWORKDIR}/config.localhost+full+archive" &
+                geth --config "${gethconfig}" &
                 set +x
                 echo $! > $pidfile
                 rv=0
