@@ -2,7 +2,7 @@
 
 "use strict"
 
-var     request                         =   require('request');
+var     http                            =   require('http');
 var     net                             =   require('net');
 
 module.exports = class Libbfa
@@ -110,24 +110,36 @@ module.exports = class Libbfa
         };
         w3.rpcreq               =   function( opname, params, callback )
         {
-            request.post({
-                uri:            req_url,
-                json:           true,
-                body:           w3.jsonify( opname, params ),
-                callback:       function RPCresponse( err, obj )
-                {
-               	    var		r;
-               	    var		e;
-                    if ( err )
-                        e = err;
-   		    else
-                    if ( obj.body.error && obj.body.error.code && obj.body.error.message )
-                    	e = 'Error ' + obj.body.error.code + ": "+ obj.body.error.message;
-                    else
-                    	r = obj.body.result;
-                    callback(e, r);
+            var     body        =   JSON.stringify( w3.jsonify( opname, params ) );
+            var     req         =   http.request( req_url, {
+                method:         'POST',
+                headers:        {
+                    'Content-Type':     'application/json',
+                    'Content-Length':   Buffer.byteLength( body )
                 }
+            }, function RPCresponse( res )
+            {
+                var     txt     =   '';
+                res.setEncoding( 'utf8' );
+                res.on( 'data', (d) => { txt += d; } );
+                res.on( 'end',  () => {
+                    var     r;
+                    var     e;
+                    try {
+                        var obj =   JSON.parse( txt );
+                        if ( obj.error && obj.error.code && obj.error.message )
+                            e   =   'Error ' + obj.error.code + ": "+ obj.error.message;
+                        else
+                            r   =   obj.result;
+                    }
+                    catch ( err ) {
+                        e       =   err;
+                    }
+                    callback( e, r );
+                });
             });
+            req.on( 'error', (e) => { callback( e ); } );
+            req.end( body );
         };
         w3.req                  =   function( opname, params, callback )
         {

@@ -1,3 +1,4 @@
 geth_tag=v1.10.1
 solidity_tag=v0.8.3
 chain_evm_version=byzantium
+go_toolchain=go1.22.12

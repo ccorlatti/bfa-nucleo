@@ -5,7 +5,7 @@
 "use strict"
 
 const   Libbfa                  =   require( process.env.BFAHOME + '/bin/libbfa.js');
-const   XMLHttpRequest          =   require("xmlhttprequest-ssl").XMLHttpRequest;
+const   https                   =   require('https');
 var     bfa                     =   new Libbfa();
 var     web3                    =   bfa.newweb3();
 var     lastUnlock              =   0;
@@ -45,44 +45,43 @@ function    dnspeercachelookup()
 {
     if ( netid == 0 )
         return;
-    var     dnsquery            =   new XMLHttpRequest();
-    // onreadystatechange is called when TCP things happen to the socket.
-    // We set up the state before we send the query (such that they are
-    // registered in the object)
-    dnsquery.onreadystatechange = function() {
-        // readyStates: 0=UNSENT, 1=OPEN, 2=SENT, 3=LOADING, 4=DONE
-        if ( this.readyState == 4 )
-        {
-            if ( this.status == 200 ) {
-                var     json    =   JSON.parse(this.responseText);
-                if ( json.Status != 0 ) // 0 = NOERROR
-                    return;
-                var     i       =   Math.floor( Math.random() * json.Answer.length );
-                if ( json.Answer[i].type != 16 ) // 16 = TXT
-                    return;
-                var     enode   =   json.Answer[i].data;
-                // strip quotes
-                if ( enode.substring(0,1) == '"' && enode.substring(enode.length-1) == '"' )
-                    enode       =   enode.substring(1,enode.length-1);
-                console.log(
-                    "We have no peers, so will try to connect to "
-                    + enode
-                    + " found via DNS."
-                );
-                // Q: Can bad DNS data create a problem here?
-                // A: Geth checks data input validity.
-                web3.bfa.admin.addPeer( enode );
-            }
-        }
-    };
+    function    gotanswer( txt )
+    {
+        var     json            =   JSON.parse( txt );
+        if ( json.Status != 0 ) // 0 = NOERROR
+            return;
+        var     i               =   Math.floor( Math.random() * json.Answer.length );
+        if ( json.Answer[i].type != 16 ) // 16 = TXT
+            return;
+        var     enode           =   json.Answer[i].data;
+        // strip quotes
+        if ( enode.substring(0,1) == '"' && enode.substring(enode.length-1) == '"' )
+            enode               =   enode.substring(1,enode.length-1);
+        console.log(
+            "We have no peers, so will try to connect to "
+            + enode
+            + " found via DNS."
+        );
+        // Q: Can bad DNS data create a problem here?
+        // A: Geth checks data input validity.
+        web3.bfa.admin.addPeer( enode );
+    }
     // Robert runs a private little cheat registry on his private domain
     // for fast update times. Can easily be moved to a hints.bfa.ar zone
     // if desired needed.
     // There are no new security aspects to consider, as this information
     // is public already via bootnodes.
-    dnsquery.open( 'GET', 'https://cloudflare-dns.com/dns-query?name=hints.'+netid+'.bfa.martin-legene.dk&type=TXT' );
-    dnsquery.setRequestHeader( 'accept', 'application/dns-json' );
-    dnsquery.send();
+    https.get(
+        'https://cloudflare-dns.com/dns-query?name=hints.'+netid+'.bfa.martin-legene.dk&type=TXT',
+        { headers: { 'accept': 'application/dns-json' } },
+        function( res )
+        {
+            var     txt         =   '';
+            res.setEncoding( 'utf8' );
+            res.on( 'data', (d) => { txt += d; } );
+            res.on( 'end',  () => { if ( res.statusCode == 200 ) gotanswer( txt ); } );
+        }
+    ).on( 'error', (e) => { console.error( 'DNS lookup failed: ' + e.message ); } );
 }
 
 function    writeStatus( peers )

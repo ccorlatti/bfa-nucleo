@@ -5,10 +5,7 @@
 
 Este repositorio contiene lo nececario para instalar un "nodo BFA" (nodo sellador, nodo gateway, nodo transaccional "etc", son casi iguales).
 
-Esta guía debería funcionar en Debian o sus derivados. Testeado en *Debian* y *Ubuntu server* sin la GUI instalada en ninguno de ellos.
-
-([Capturas de pantallas instalando un Ubuntu 18.04](https://gitlab.bfa.ar/blockchain/nucleo/wikis/Instalando-Ubuntu-Server-18.04))  
-([Capturas de pantallas instalando un Debian 9.5](https://gitlab.bfa.ar/blockchain/nucleo/wikis/Instalando-debian-9.5))
+Esta guía debería funcionar en Debian o sus derivados. Testeado en *Debian* (probado en Debian 13) y *Ubuntu server* (probado en 26.04 LTS y 26.10) sin la GUI instalada en ninguno de ellos.
 
 1. Instalá `git`
    - como root: `apt install git`
@@ -26,9 +23,11 @@ Esta guía debería funcionar en Debian o sus derivados. Testeado en *Debian* y 
    - como bfa: `start.sh`
 7. `localstate.pl` muestra el estado actual del nodo.
 8. Monitoreá los logs con `bfalog.sh`. Apretá CTRL-C en cualquier momento para detener el `tail -f`.
-9. Cambiá la configuración de tu nodo usando `admin.sh syncmode`
-   - Hacé esto antes de haber sincronizado mucho en el paso anterior, ya que esto podría remover todos los datos de la cadena que hayas bajado y reiniciar la sincronización de la cadena.
+9. Cambiá la configuración de tu nodo editando `config.localhost+full+archive` (en `network/` o `test2network/`, lo crea el instalador)
+   - Por default el nodo es *archive* (`NoPruning = true`): guarda todos los estados históricos. Con `NoPruning = false` ocupa menos disco.
+   - Hacé esto antes de haber sincronizado mucho en el paso anterior, ya que para volver a *archive* hay que sincronizar la cadena de nuevo.
 10. Esperá a aque termine de sincronizar
+    - Como referencia, en diciembre de 2026 un nodo *archive* de la red de prueba (test2) ocupaba 24 GB con 42 millones de bloques, y tardó unas 20 horas en sincronizar. En la misma fecha la red de producción tenía 51 millones de bloques.
 11. Herramientas simples super básicas (más bien pruebas de concepto, para inspirar a los programadores):
     - `explorer.sh` : Sigue el bloque más nuevo "*lastest*" por default, pero podés especificar un número de bloque cualquiera como argumento, por ejemplo `explorer.sh 0` permite ver el génesis (bloque 0).
     - `walker.pl` : También toma un número de bloque para iniciar. Sigue esperando nuevos bloques.
@@ -99,7 +98,7 @@ leer el log.
 
 Script para mandar Ether a alguien.
 
-## MasterDistiller.js
+## MasterDistiller.py
 
 Administra un *smart contract* de la Destilería ya desplegado. Va a mostrar
 las cuentas registradas y la cantidad de Ether configurada ("*allowance*") de
@@ -123,7 +122,7 @@ Compila y despliega un *smart contract* a la blockchain. Debe haber una cuenta (
 
 Argumento 1 es el nombre de archivo del *smart contract* a compilar.
 
-Ejemplo: `compile.and.deploy.contract src/TimestampAuthority.sol`
+Ejemplo: `compile.and.deploy.contract src/TimeStampAuthority1.sol`
 
 ## localstate.pl
 

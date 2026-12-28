@@ -1,7 +1,5 @@
 #!/bin/bash
 
-NODEJSPGP=0x68576280
-
 # /root often does not have enough space, so we create a directory in /home
 # for building, which we hope has more space.
 NEW=/home/root/new
@@ -41,29 +39,15 @@ function runasownerof
     return $rv
 }
 
-# For getting a recent nodejs
+# nodejs and npm come from the distribution's own repositories
 function nodejsinstall
 {
     info nodejs
-    # Nodejs software repository PGP key
-    if [ `apt-key export ${NODEJSPGP} 2>&1 | wc -l` -le 50 ]
-    then
-        info "Adding nodejs software repository PGP key"
-        apt-key adv --keyserver keyserver.ubuntu.com --recv ${NODEJSPGP}
-    fi
-    local file=/etc/apt/sources.list.d/nodesource.list
-    if [ ! -r "$file" ]
-    then
-        info "Adding nodejs repository to apt sources."
-        echo "deb https://deb.nodesource.com/node_10.x $(lsb_release -sc) main" > $file
-        info "And now updating the software package list."
-        apt update
-    fi
-    # nodejs also provides npm
     aptinstall nodejs
+    # Some nodejs packages (e.g. from nodesource) already provide npm
+    which npm >/dev/null 2>&1 || aptinstall npm
     info "Installing nodejs modules (will show many warnings)"
     runasownerof ${BFAHOME} npm install
-    runasownerof ${BFAHOME} npm audit fix
 }
 
 function gethinstall
@@ -81,10 +65,13 @@ function gethinstall
     runasownerof ${NEW}/go-ethereum git checkout ${geth_tag}
     chown -R bfa ${NEW}/go-ethereum
     info "Compiling geth tagged as ${geth_tag}"
-    runasownerof ${NEW}/go-ethereum make all
+    # This geth does not link with Go 1.23 or newer. Go 1.21 and newer will
+    # download and use the version named here. Older versions ignore it.
+    # Not every sudo preserves the environment, so it is set explicitly.
+    runasownerof ${NEW}/go-ethereum env GOTOOLCHAIN=${go_toolchain} make all
     HISBINDIR=$( echo ~bfa/bin )
     install --verbose --owner=bfa --group=bfa --directory ${HISBINDIR}
-    install --verbose --owner=bfa --group=bfa --target-directory=${HISBINDIR} ${NEW}/go-ethereum/build/bin/{geth,bootnode,abigen,ethkey,puppeth,rlpdump,wnode,swarm,swarm-smoke}
+    install --verbose --owner=bfa --group=bfa --target-directory=${HISBINDIR} ${NEW}/go-ethereum/build/bin/{geth,bootnode,abigen,ethkey,puppeth,rlpdump}
 }
 
 function initgenesis
@@ -99,6 +86,21 @@ function initgenesis
             info "Node is not initialised. Initialising with genesis."
             runasownerof "${BFAHOME}" geth --networkid ${BFANETWORKID} --cache 0 --datadir "${BFANODEDIR}" init "${BFANETWORKDIR}/genesis.json"
             chown -R bfa:bfa ~bfa
+        fi
+    )
+}
+
+# start.sh needs a local configuration file. Never overwrite an existing one.
+function gethconfig
+{
+    (
+        HOME=$( echo ~bfa )
+        source ${BFAHOME}/bin/env
+        local config="${BFANETWORKDIR}/config.localhost+full+archive"
+        if [ ! -e "${config}" ]
+        then
+            info "Creating geth configuration ${config}"
+            install --verbose --owner=bfa --group=bfa --mode=644 "${BFANETWORKDIR}/config.toml" "${config}"
         fi
     )
 }
@@ -203,16 +205,21 @@ function setupquestions
 
 usersetup
 setupquestions
-# Ubuntu necesita mas repos
-grep -q Ubuntu /etc/issue && apt-add-repository multiverse
-#
 apt update
+# Ubuntu necesita mas repos
+if grep -q Ubuntu /etc/issue
+then
+    aptinstall software-properties-common
+    apt-add-repository -y multiverse
+    apt update
+fi
 # development tools
-aptinstall dirmngr apt-transport-https curl git curl build-essential sudo software-properties-common golang
+aptinstall dirmngr apt-transport-https curl git build-essential sudo golang cron procps
 aptinstall jq libjson-perl libwww-perl libclass-accessor-perl
 userconfig
 nodejsinstall
 gethinstall
+gethconfig
 initgenesis
 cronit
 welcome
